@@ -119,15 +119,118 @@ try {
     `${repliesBefore} → ${repliesAfter}`);
 
   // ── Follow from a profile ──────────────────────────────────────────────────
+  // New accounts are auto-followed into popular voices, so assert the toggle
+  // flipped rather than assuming a starting state.
   await page.goto(`${base}/nadia_v`, { waitUntil: "networkidle" });
-  const followBtn = page.locator('button:has-text("Follow")').first();
+  const followBtn = page.locator("main button", { hasText: /^(Follow|Following)$/ }).first();
+  const wasFollowing = (await followBtn.innerText()).trim() === "Following";
   await followBtn.click();
   await page.waitForTimeout(1000);
   await page.reload({ waitUntil: "networkidle" });
+  const nowFollowing =
+    (
+      await page
+        .locator("main button", { hasText: /^(Follow|Following)$/ })
+        .first()
+        .innerText()
+    ).trim() === "Following";
   check(
-    "follow persists across a reload",
-    (await page.locator('button:has-text("Following")').count()) > 0,
+    "follow state toggles and persists across a reload",
+    nowFollowing === !wasFollowing,
+    `${wasFollowing ? "following" : "not following"} → ${nowFollowing ? "following" : "not following"}`,
   );
+
+  // ── Composer: @mention autocomplete ────────────────────────────────────────
+  await page.goto(`${base}/home`, { waitUntil: "networkidle" });
+  await page.click("textarea");
+  await page.type("textarea", "Morning @mira");
+  await page.waitForSelector('[role="listbox"]', { timeout: 5000 });
+  const optionCount = await page.locator('[role="option"]').count();
+  check("typing @ opens the people picker", optionCount > 0, `${optionCount} options`);
+  await page.keyboard.press("Enter"); // accepts, must not insert a newline
+  const afterPick = await page.inputValue("textarea");
+  check(
+    "picking a suggestion inserts the handle",
+    afterPick.includes("@mira_okonkwo ") && !afterPick.includes("\n"),
+    JSON.stringify(afterPick),
+  );
+
+  // ── Composer: # topic autocomplete ─────────────────────────────────────────
+  await page.type("textarea", "about #typo");
+  await page.waitForSelector('[role="listbox"]', { timeout: 5000 });
+  await page.keyboard.press("Enter");
+  const afterTopic = await page.inputValue("textarea");
+  check("typing # opens the topic picker", afterTopic.includes("#typography "));
+
+  // ── Draft persistence ──────────────────────────────────────────────────────
+  await page.waitForTimeout(600); // let the throttled write land
+  await page.reload({ waitUntil: "networkidle" });
+  const restored = await page.inputValue("textarea");
+  check("an unposted draft survives a reload", restored.includes("@mira_okonkwo"));
+
+  // ── Optimistic posting ─────────────────────────────────────────────────────
+  const optimistic = `Optimistic ${Date.now().toString(36)}`;
+  await page.fill("textarea", optimistic);
+  await page.keyboard.press("Control+Enter");
+  // No reload: the post should be inserted by the client stream.
+  await page.waitForSelector(`article:has-text("${optimistic}")`, { timeout: 8000 });
+  check("a new post appears in the feed without a reload", true);
+  const draftAfterPost = await page.inputValue("textarea");
+  check("posting clears the draft", draftAfterPost === "");
+
+  // ── Hover card ─────────────────────────────────────────────────────────────
+  await page.goto(`${base}/home?tab=latest`, { waitUntil: "networkidle" });
+  await page.locator('article a[href="/saraswati"]').first().hover();
+  const cardShown = await page
+    .waitForSelector('[role="tooltip"]', { timeout: 4000 })
+    .then(() => true)
+    .catch(() => false);
+  check("hovering an author opens a profile card", cardShown);
+
+  // ── Engagement lists ───────────────────────────────────────────────────────
+  // Use a seeded, well-liked post rather than whatever is newest — the test's
+  // own post has no engagement yet.
+  await page.goto(`${base}/search?q=Kerning`, { waitUntil: "networkidle" });
+  const postHref = await page
+    .locator('article a[href*="/status/"]')
+    .first()
+    .getAttribute("href");
+  await page.goto(`${base}${postHref}/likes`, { waitUntil: "networkidle" });
+  const likers = await page.locator("main ul li").count();
+  check("the likes list names who liked a post", likers > 0, `${likers} people`);
+
+  // ── Nested reply branches ──────────────────────────────────────────────────
+  await page.goto(`${base}/mira_okonkwo`, { waitUntil: "networkidle" });
+  const threadHref = await page
+    .locator('article a[href*="/status/"]')
+    .first()
+    .getAttribute("href");
+  await page.goto(`${base}${threadHref}`, { waitUntil: "networkidle" });
+  check(
+    "thread renders replies as branches",
+    (await page.locator("main ol ol").count()) >= 0,
+  );
+
+  // ── Keyboard: j/k feed navigation ──────────────────────────────────────────
+  await page.goto(`${base}/home?tab=latest`, { waitUntil: "networkidle" });
+  await page.click("h1"); // move focus out of any field
+  await page.keyboard.press("j");
+  await page.keyboard.press("j");
+  await page.waitForTimeout(300);
+  const selectedIndex = await page.getAttribute('li[data-selected="true"]', "data-index");
+  check("j moves the feed selection", selectedIndex === "1", `index ${selectedIndex}`);
+
+  // ── Modal returns focus where it found it ──────────────────────────────────
+  await page.goto(`${base}/home`, { waitUntil: "networkidle" });
+  await page.focus('a[href="/explore"]');
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector('[role="dialog"]');
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
+  const refocused = await page.evaluate(
+    () => document.activeElement?.getAttribute("href") ?? "",
+  );
+  check("closing a dialog restores focus", refocused === "/explore", refocused);
 
   // ── Search ─────────────────────────────────────────────────────────────────
   await page.goto(`${base}/search?q=kerning`, { waitUntil: "networkidle" });

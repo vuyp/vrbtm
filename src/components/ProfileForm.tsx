@@ -22,21 +22,21 @@ function Field({
   return (
     <label className="block">
       <span className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="text-[13.5px] font-medium text-muted">{label}</span>
-        {counter ? <span className="tabular text-[12px] text-faint">{counter}</span> : null}
+        <span className="text-caption font-medium text-muted">{label}</span>
+        {counter ? <span className="tabular text-micro text-faint">{counter}</span> : null}
       </span>
       {children}
       {error ? (
-        <span className="mt-1.5 block text-[13px] text-rose">{error}</span>
+        <span className="mt-1.5 block text-meta text-rose">{error}</span>
       ) : hint ? (
-        <span className="mt-1.5 block text-[12.5px] text-faint">{hint}</span>
+        <span className="mt-1.5 block text-meta text-faint">{hint}</span>
       ) : null}
     </label>
   );
 }
 
 const inputClass =
-  "w-full rounded-[12px] border border-line bg-surface px-3.5 py-2.5 text-[15px] outline-none transition-colors placeholder:text-faint focus:border-accent-line focus:bg-canvas";
+  "w-full rounded-[12px] border border-line bg-surface px-3.5 py-2.5 text-body outline-none transition-colors placeholder:text-faint focus:border-accent-line focus:bg-canvas";
 
 export function ProfileForm({ user }: { user: User }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(
@@ -116,12 +116,12 @@ export function ProfileForm({ user }: { user: User }) {
 
       <div className="flex items-center justify-end gap-3 pt-1">
         {state.errors?.form ? (
-          <span className="text-[13.5px] text-rose">{state.errors.form}</span>
+          <span className="text-caption text-rose">{state.errors.form}</span>
         ) : null}
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-accent px-5 py-2.5 text-[14.5px] font-semibold text-on-accent transition enabled:hover:brightness-110 disabled:opacity-50"
+          className="rounded-full bg-accent px-5 py-2.5 text-ui font-semibold text-on-accent transition enabled:hover:brightness-110 disabled:opacity-50"
         >
           {pending ? "Saving…" : "Save changes"}
         </button>

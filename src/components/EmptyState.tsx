@@ -19,8 +19,8 @@ export function EmptyState({
       >
         {glyph}
       </span>
-      <h2 className="text-[19px] font-semibold tracking-[-0.015em]">{title}</h2>
-      <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{body}</p>
+      <h2 className="text-title font-semibold tracking-[-0.015em]">{title}</h2>
+      <p className="mt-1.5 text-ui leading-relaxed text-muted">{body}</p>
       {action ? <div className="mt-5">{action}</div> : null}
     </div>
   );

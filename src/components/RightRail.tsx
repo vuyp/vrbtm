@@ -20,13 +20,13 @@ function Panel({
     <section className="overflow-hidden rounded-[18px] border border-line bg-surface/70">
       <header className="flex items-center gap-2 px-4 pt-3.5 pb-2.5">
         {icon ? <span className="text-accent">{icon}</span> : null}
-        <h2 className="text-[15.5px] font-semibold tracking-[-0.012em]">{title}</h2>
+        <h2 className="text-body font-semibold tracking-[-0.012em]">{title}</h2>
       </header>
       {children}
       {action ? (
         <Link
           href={action.href}
-          className="block border-t border-line px-4 py-2.5 text-[14px] text-accent transition-colors hover:bg-surface-2"
+          className="block border-t border-line px-4 py-2.5 text-ui text-accent transition-colors hover:bg-surface-2"
         >
           {action.label}
         </Link>
@@ -65,14 +65,14 @@ export function RightRail({
                   href={`/tag/${encodeURIComponent(t.tag)}`}
                   className="flex items-baseline gap-3 px-4 py-2 transition-colors hover:bg-surface-2"
                 >
-                  <span className="tabular w-4 shrink-0 text-[13px] text-faint">
+                  <span className="tabular w-4 shrink-0 text-meta text-faint">
                     {i + 1}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14.5px] font-semibold">
+                    <span className="block truncate text-ui font-semibold">
                       #{t.tag}
                     </span>
-                    <span className="text-[12.5px] text-muted">
+                    <span className="text-meta text-muted">
                       {formatCount(t.posts)} {t.posts === 1 ? "post" : "posts"} ·{" "}
                       {formatCount(t.authors)} {t.authors === 1 ? "voice" : "voices"}
                     </span>
@@ -96,7 +96,7 @@ export function RightRail({
         </Panel>
       ) : null}
 
-      <footer className="px-2 pb-8 text-[12.5px] leading-relaxed text-faint">
+      <footer className="px-2 pb-8 text-meta leading-relaxed text-faint">
         <nav className="flex flex-wrap gap-x-3 gap-y-1">
           <Link href="/explore" className="hover:text-muted hover:underline">
             Explore
@@ -109,7 +109,7 @@ export function RightRail({
           </Link>
         </nav>
         <p className="mt-2">
-          <span className="wordmark text-[14px]">Verbatim</span> — say it exactly.
+          <span className="wordmark text-ui">Verbatim</span> — say it exactly.
         </p>
       </footer>
     </div>

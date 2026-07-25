@@ -187,10 +187,17 @@ export const SEED_USERS: SeedUser[] = [
   },
 ];
 
-export type SeedPost = {
+/** A reply, which may itself carry the responses it provoked. */
+export type SeedReply = {
   by: string;
   body: string;
   replies?: { by: string; body: string }[];
+};
+
+export type SeedPost = {
+  by: string;
+  body: string;
+  replies?: SeedReply[];
   quotedBy?: { by: string; body: string };
   /** Rough engagement weight, 0–1. Drives likes, reposts and bookmarks. */
   heat?: number;
@@ -209,6 +216,16 @@ export const SEED_POSTS: SeedPost[] = [
       {
         by: "clara_wu",
         body: "I've started running readability as a design review criterion, not a QA one. Changed the whole conversation.",
+        replies: [
+          {
+            by: "jpx",
+            body: "How do you actually measure it in review? Ours turns into three people squinting at a screen and disagreeing.",
+          },
+          {
+            by: "clara_wu",
+            body: "@jpx read the copy out loud at the real size on the real device. If anyone stumbles, that's the finding. No instrument needed.",
+          },
+        ],
       },
       {
         by: "mira_okonkwo",
@@ -232,6 +249,16 @@ export const SEED_POSTS: SeedPost[] = [
       {
         by: "samir_dey",
         body: "Genuine question: is there a single number that captures this well enough for policy? Or is that the wrong ask?",
+        replies: [
+          {
+            by: "nadia_v",
+            body: "Any single number is a projection, and projections lose a dimension by definition. The question is which dimension you can afford to lose.",
+          },
+          {
+            by: "samir_dey",
+            body: "@nadia_v that's the clearest statement of my entire job I've read this year.",
+          },
+        ],
       },
       {
         by: "saraswati",
@@ -274,6 +301,16 @@ export const SEED_POSTS: SeedPost[] = [
       {
         by: "astrid_l",
         body: "Add shade and it's fourteen. We measured it on a project in Málaga and the client refused to believe the number.",
+        replies: [
+          {
+            by: "tomas_bley",
+            body: "Did they believe it after it was built?",
+          },
+          {
+            by: "astrid_l",
+            body: "@tomas_bley they took credit for it. Which is the correct outcome, if not the honest one.",
+          },
+        ],
       },
       {
         by: "anab",
@@ -392,6 +429,16 @@ export const SEED_POSTS: SeedPost[] = [
       {
         by: "dev_halloran",
         body: "@samir_dey jitter is basically a market maker for retries and I will not be taking questions.",
+        replies: [
+          {
+            by: "quietcode",
+            body: "The uncomfortable part is that the fix is to make every service slightly worse on purpose.",
+          },
+          {
+            by: "dev_halloran",
+            body: "@quietcode locally worse, globally survivable. That trade is most of operations.",
+          },
+        ],
       },
     ],
   },
@@ -463,7 +510,16 @@ export const SEED_POSTS: SeedPost[] = [
     body: "Cut 12,000 words from the manuscript today. They were good words. They were also load-bearing for a subplot I'd stopped believing in around chapter nine. The book got shorter and the book got better and those turn out to be the same sentence. #writing",
     replies: [
       { by: "june_park", body: "The good words are always the hardest ones to cut. That's why they're the ones that need cutting." },
-      { by: "margit", body: "Twelve thousand. I need to sit down." },
+      {
+        by: "margit",
+        body: "Twelve thousand. I need to sit down.",
+        replies: [
+          {
+            by: "felixwrites",
+            body: "@margit the trick is not counting them until afterwards.",
+          },
+        ],
+      },
       {
         by: "felixwrites",
         body: "@margit they're in a file called maybe.txt and I will never open it again and we both know it.",

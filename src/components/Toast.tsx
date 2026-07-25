@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className="animate-rise pointer-events-auto flex max-w-[min(28rem,100%)] items-center gap-3 rounded-full border border-line bg-surface-2 py-2.5 pr-2.5 pl-4 text-[13.5px] shadow-pop"
+            className="animate-rise pointer-events-auto flex max-w-[min(28rem,100%)] items-center gap-3 rounded-full border border-line bg-surface-2 py-2.5 pr-2.5 pl-4 text-caption shadow-pop"
           >
             <span
               aria-hidden
@@ -73,7 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             {t.action ? (
               <a
                 href={t.action.href}
-                className="shrink-0 rounded-full bg-ink px-3 py-1 text-[12.5px] font-semibold text-canvas transition hover:opacity-85"
+                className="shrink-0 rounded-full bg-ink px-3 py-1 text-meta font-semibold text-canvas transition hover:opacity-85"
               >
                 {t.action.label}
               </a>

@@ -56,23 +56,23 @@ export default async function HomePage({
       ) : (
         <div className="flex flex-col gap-3 border-b border-line bg-surface/50 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-[16.5px] font-semibold tracking-[-0.014em]">
+            <h2 className="text-lede font-semibold tracking-[-0.014em]">
               Join the conversation
             </h2>
-            <p className="text-[14px] text-muted">
+            <p className="text-ui text-muted">
               Create an account to post, reply and follow the people you trust.
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
             <Link
               href="/login"
-              className="rounded-full border border-line-strong px-4 py-2 text-[14px] font-semibold transition hover:bg-surface-2"
+              className="rounded-full border border-line-strong px-4 py-2 text-ui font-semibold transition hover:bg-surface-2"
             >
               Sign in
             </Link>
             <Link
               href="/signup"
-              className="rounded-full bg-accent px-4 py-2 text-[14px] font-semibold text-on-accent transition hover:brightness-110"
+              className="rounded-full bg-accent px-4 py-2 text-ui font-semibold text-on-accent transition hover:brightness-110"
             >
               Create account
             </Link>
@@ -86,6 +86,7 @@ export default async function HomePage({
         hasMore={hasMore}
         source={`feed:${mode}`}
         viewerHandle={viewer?.handle ?? null}
+        live={!!viewer}
         empty={
           mode === "following"
             ? {
@@ -94,7 +95,7 @@ export default async function HomePage({
                 action: (
                   <Link
                     href="/explore"
-                    className="rounded-full bg-accent px-5 py-2.5 text-[14.5px] font-semibold text-on-accent transition hover:brightness-110"
+                    className="rounded-full bg-accent px-5 py-2.5 text-ui font-semibold text-on-accent transition hover:brightness-110"
                   >
                     Find people to follow
                   </Link>

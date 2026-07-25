@@ -12,7 +12,8 @@ import {
   type FieldErrors,
 } from "./auth";
 import { extractMentions, extractTags, MAX_POST_LENGTH, postLength } from "./text";
-import type { NotificationType } from "./types";
+import { getPost } from "./queries";
+import type { FeedPost, NotificationType } from "./types";
 
 // ── Notification plumbing ────────────────────────────────────────────────────
 
@@ -121,7 +122,13 @@ export async function demoLogInAction(handle: string): Promise<void> {
 
 // ── Composing ────────────────────────────────────────────────────────────────
 
-export type ComposeState = { error?: string; ok?: boolean; postId?: string };
+export type ComposeState = {
+  error?: string;
+  ok?: boolean;
+  postId?: string;
+  /** The hydrated post, so a feed can show it without waiting for a refetch. */
+  post?: FeedPost;
+};
 
 export async function createPostAction(
   _prev: ComposeState,
@@ -184,7 +191,7 @@ export async function createPostAction(
   })();
 
   refresh();
-  return { ok: true, postId };
+  return { ok: true, postId, post: getPost(postId, me.id) ?? undefined };
 }
 
 export async function deletePostAction(postId: string): Promise<void> {

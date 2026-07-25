@@ -43,7 +43,7 @@ export function MobileNav({ viewer, unread }: { viewer: User | null; unread: num
                   <span className="relative">
                     <Icon size={23} />
                     {badge ? (
-                      <span className="tabular absolute -top-1 -right-2 grid h-[16px] min-w-[16px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-on-accent">
+                      <span className="tabular absolute -top-1 -right-2 grid h-[16px] min-w-[16px] place-items-center rounded-full bg-accent px-1 text-micro font-bold text-on-accent">
                         {badge > 9 ? "9+" : badge}
                       </span>
                     ) : null}
@@ -62,7 +62,7 @@ export function MobileNav({ viewer, unread }: { viewer: User | null; unread: num
             <li className="flex-1">
               <Link
                 href="/login"
-                className="flex h-14 items-center justify-center text-[14px] font-semibold text-accent"
+                className="flex h-14 items-center justify-center text-ui font-semibold text-accent"
               >
                 Sign in
               </Link>

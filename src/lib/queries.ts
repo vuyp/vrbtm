@@ -179,6 +179,32 @@ export function getFeed(opts: {
   );
 }
 
+/**
+ * Posts that have landed in a feed since a timestamp, excluding the viewer's
+ * own — those already appear instantly via the client-side post stream, so
+ * counting them would make the "new posts" pill lie.
+ */
+export function countPostsSince(opts: {
+  viewerId: string;
+  mode: FeedMode;
+  since: number;
+}): number {
+  const scope =
+    opts.mode === "following"
+      ? `AND author_id IN (SELECT following_id FROM follows WHERE follower_id = @viewer)`
+      : "";
+  const row = db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM posts
+        WHERE reply_to_id IS NULL
+          AND created_at > @since
+          AND author_id <> @viewer
+          ${scope}`,
+    )
+    .get({ viewer: opts.viewerId, since: opts.since }) as { n: number };
+  return row.n;
+}
+
 // ── Single posts and threads ─────────────────────────────────────────────────
 
 export function getPost(postId: string, viewerId: string): FeedPost | null {
@@ -200,6 +226,77 @@ export function getAncestors(postId: string, viewerId: string): FeedPost[] {
     SELECT c.id AS post_id, -c.depth AS sort_key, NULL AS reposter_id
       FROM chain c WHERE c.id IS NOT NULL`;
   return selectPosts(src, { viewer: viewerId, post: postId }, true);
+}
+
+export type ReplyBranch = {
+  post: FeedPost;
+  /** The first few responses to this reply, oldest first. */
+  children: FeedPost[];
+  /** Responses beyond the ones shown. */
+  moreCount: number;
+};
+
+/**
+ * A conversation is a tree, and rendering it as a flat list throws away who was
+ * answering whom. This returns direct replies with a glimpse of each sub-thread;
+ * following any reply opens it as its own focused thread.
+ */
+export function getThreadReplies(opts: {
+  postId: string;
+  viewerId: string;
+  limit?: number;
+  offset?: number;
+  childrenPerBranch?: number;
+}): { branches: ReplyBranch[]; hasMore: boolean } {
+  const limit = opts.limit ?? 20;
+  const offset = opts.offset ?? 0;
+  const perBranch = opts.childrenPerBranch ?? 2;
+
+  const src = /* sql */ `
+    SELECT id AS post_id, created_at AS sort_key, NULL AS reposter_id
+      FROM posts WHERE reply_to_id = @post
+     ORDER BY (like_count * 2 + reply_count * 3) DESC, created_at ASC
+     LIMIT @limit OFFSET @offset`;
+  const direct = selectPosts(
+    src,
+    { viewer: opts.viewerId, post: opts.postId, ...page(limit, offset) },
+    true,
+  );
+  const hasMore = direct.length > limit;
+  const shown = hasMore ? direct.slice(0, limit) : direct;
+  if (shown.length === 0) return { branches: [], hasMore };
+
+  // One extra query fetches every sub-reply for the whole page of branches.
+  const withChildren = shown.filter((p) => p.reply_count > 0).map((p) => p.id);
+  const childrenByParent = new Map<string, FeedPost[]>();
+
+  if (withChildren.length > 0) {
+    const childSrc = /* sql */ `
+      SELECT id AS post_id, created_at AS sort_key, NULL AS reposter_id
+        FROM posts
+       WHERE reply_to_id IN (SELECT value FROM json_each(@ids))
+       ORDER BY created_at ASC`;
+    for (const child of selectPosts(
+      childSrc,
+      { viewer: opts.viewerId, ids: JSON.stringify(withChildren) },
+      true,
+    )) {
+      const bucket = childrenByParent.get(child.reply_to_id!) ?? [];
+      bucket.push(child);
+      childrenByParent.set(child.reply_to_id!, bucket);
+    }
+  }
+
+  const branches = shown.map((post) => {
+    const all = childrenByParent.get(post.id) ?? [];
+    return {
+      post,
+      children: all.slice(0, perBranch),
+      moreCount: Math.max(0, post.reply_count - Math.min(all.length, perBranch)),
+    };
+  });
+
+  return { branches, hasMore };
 }
 
 export function getReplies(
@@ -321,6 +418,33 @@ export function getSuggestions(viewerId: string, limit = 3): UserCard[] {
     .all({ viewer: viewerId, limit }) as UserCard[];
 }
 
+/** Everyone who liked or reposted a post, most recent first. */
+export function getPostReactors(opts: {
+  postId: string;
+  viewerId: string;
+  kind: "likes" | "reposts";
+  limit?: number;
+}): UserCard[] {
+  const table = opts.kind === "likes" ? "likes" : "reposts";
+  return db
+    .prepare(
+      `${USER_CARD}
+        JOIN ${table} r ON r.user_id = u.id AND r.post_id = @post
+        ORDER BY r.created_at DESC LIMIT @limit`,
+    )
+    .all({ viewer: opts.viewerId, post: opts.postId, limit: opts.limit ?? 60 }) as UserCard[];
+}
+
+/** A handful of faces for the post-detail facepile. */
+export function getReactorFaces(postId: string, limit = 5) {
+  return db
+    .prepare(
+      `SELECT u.handle, u.name FROM likes l JOIN users u ON u.id = l.user_id
+        WHERE l.post_id = ? ORDER BY l.created_at DESC LIMIT ?`,
+    )
+    .all(postId, limit) as { handle: string; name: string }[];
+}
+
 export function getFollowList(opts: {
   userId: string;
   viewerId: string;
@@ -374,6 +498,50 @@ export function searchUsers(q: string, viewerId: string, limit = 20): UserCard[]
         LIMIT @limit`,
     )
     .all({ viewer: viewerId, q: like, exact: `${escapeLike(q)}%`, limit }) as UserCard[];
+}
+
+/**
+ * People to offer while typing `@`. Accounts the viewer follows come first —
+ * you almost always mean someone you already know — then prefix matches, then
+ * reach. An empty query is valid: typing `@` alone should suggest immediately.
+ */
+export function suggestMentions(viewerId: string, q: string, limit = 6): UserCard[] {
+  const bare = q.replace(/^@/, "");
+  const like = `${escapeLike(bare)}%`;
+  const contains = `%${escapeLike(bare)}%`;
+  return db
+    .prepare(
+      `${USER_CARD}
+        WHERE (@bare = '' OR u.handle LIKE @contains ESCAPE '\\'
+                          OR u.name LIKE @contains ESCAPE '\\')
+        ORDER BY EXISTS(SELECT 1 FROM follows f
+                         WHERE f.follower_id = @viewer AND f.following_id = u.id) DESC,
+                 (u.handle LIKE @like ESCAPE '\\') DESC,
+                 (u.name LIKE @like ESCAPE '\\') DESC,
+                 u.follower_count DESC
+        LIMIT @limit`,
+    )
+    .all({ viewer: viewerId, bare, like, contains, limit }) as UserCard[];
+}
+
+/** Topics to offer while typing `#`, most-used first. */
+export function suggestTopics(q: string, limit = 6): Trend[] {
+  const bare = q.replace(/^#/, "");
+  return db
+    .prepare(
+      `SELECT t.tag, COUNT(*) AS posts, COUNT(DISTINCT p.author_id) AS authors
+         FROM post_tags t JOIN posts p ON p.id = t.post_id
+        WHERE (@bare = '' OR t.tag LIKE @contains ESCAPE '\\')
+        GROUP BY t.tag
+        ORDER BY (t.tag LIKE @like ESCAPE '\\') DESC, posts DESC
+        LIMIT @limit`,
+    )
+    .all({
+      bare,
+      like: `${escapeLike(bare)}%`,
+      contains: `%${escapeLike(bare)}%`,
+      limit,
+    }) as Trend[];
 }
 
 export function searchTags(q: string, limit = 8): Trend[] {

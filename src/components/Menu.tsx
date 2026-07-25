@@ -80,7 +80,7 @@ export function MenuItem({
       type="button"
       role="menuitem"
       onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left text-[14px] font-medium transition-colors ${
+      className={`flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left text-ui font-medium transition-colors ${
         tone === "danger"
           ? "text-rose hover:bg-rose-soft"
           : "text-ink hover:bg-surface-3"

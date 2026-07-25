@@ -12,22 +12,27 @@ import { deletePostAction } from "@/lib/actions";
 import { formatCount, formatExact } from "@/lib/format";
 import type { FeedPost } from "@/lib/types";
 import { LinkIcon, MoreIcon, RepostIcon, TrashIcon, VerifiedBadge } from "./Icons";
+import { UserHoverCard } from "./UserHoverCard";
 
 function AuthorLine({
   post,
   stacked = false,
+  signedIn = false,
 }: {
   post: FeedPost;
   stacked?: boolean;
+  signedIn?: boolean;
 }) {
   const name = (
-    <Link
-      href={`/${post.author.handle}`}
-      onClick={(e) => e.stopPropagation()}
-      className="truncate font-semibold tracking-[-0.01em] hover:underline underline-offset-2"
-    >
-      {post.author.name}
-    </Link>
+    <UserHoverCard handle={post.author.handle} signedIn={signedIn} className="min-w-0">
+      <Link
+        href={`/${post.author.handle}`}
+        onClick={(e) => e.stopPropagation()}
+        className="truncate font-semibold tracking-[-0.01em] hover:underline underline-offset-2"
+      >
+        {post.author.name}
+      </Link>
+    </UserHoverCard>
   );
   const badge = post.author.verified ? (
     <VerifiedBadge size={15} className="shrink-0 text-accent" />
@@ -51,15 +56,23 @@ function AuthorLine({
   }
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-1 text-[15px]">
+    <div className="flex min-w-0 flex-1 items-center gap-1 text-body">
       {name}
       {badge}
       {handle}
       <span className="text-faint">·</span>
-      <RelativeTime
-        ts={post.created_at}
+      {/*
+        The timestamp is the row's permalink. Without it the only way into a
+        post is the card's click handler — nothing to tab to, middle-click,
+        copy the address of, or crawl.
+      */}
+      <Link
+        href={`/${post.author.handle}/status/${post.id}`}
+        onClick={(e) => e.stopPropagation()}
         className="shrink-0 text-muted hover:underline"
-      />
+      >
+        <RelativeTime ts={post.created_at} />
+      </Link>
     </div>
   );
 }
@@ -73,7 +86,7 @@ function QuotedCard({ post }: { post: FeedPost }) {
       onClick={(e) => e.stopPropagation()}
       className="mt-2.5 block rounded-[15px] border border-line bg-surface/60 p-3 transition-colors hover:border-line-strong hover:bg-surface-2"
     >
-      <div className="flex items-center gap-1.5 text-[13.5px]">
+      <div className="flex items-center gap-1.5 text-caption">
         <Avatar handle={q.author.handle} name={q.author.name} size={19} link={false} />
         <span className="truncate font-semibold">{q.author.name}</span>
         {q.author.verified ? <VerifiedBadge size={13} className="text-accent" /> : null}
@@ -85,7 +98,7 @@ function QuotedCard({ post }: { post: FeedPost }) {
         Deliberately plain text, not RichText: this card is itself a link, and
         an anchor inside an anchor is invalid HTML. The quote stays one target.
       */}
-      <p className="prose-post mt-1 line-clamp-6 text-[14.5px] text-ink/85">{q.body}</p>
+      <p className="prose-post mt-1 line-clamp-6 text-ui text-ink/85">{q.body}</p>
     </Link>
   );
 }
@@ -99,6 +112,8 @@ export type PostCardProps = {
   connector?: boolean;
   /** Inside a thread every reply targets the same post, so the label is noise. */
   hideReplyContext?: boolean;
+  /** A few of the people who liked this, shown as a facepile on the focus view. */
+  faces?: { handle: string; name: string }[];
   className?: string;
 };
 
@@ -108,6 +123,7 @@ export function PostCard({
   variant = "feed",
   connector = false,
   hideReplyContext = false,
+  faces = [],
   className = "",
 }: PostCardProps) {
   const router = useRouter();
@@ -188,13 +204,13 @@ export function PostCard({
         <div className="flex items-start gap-3">
           <Avatar handle={post.author.handle} name={post.author.name} size={46} />
           <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
-            <AuthorLine post={post} stacked />
+            <AuthorLine post={post} stacked signedIn={!!viewerHandle} />
             {overflow}
           </div>
         </div>
 
         {post.reply_to_handle ? (
-          <p className="mt-2.5 text-[14px] text-muted">
+          <p className="mt-2.5 text-ui text-muted">
             Replying to{" "}
             <Link
               href={`/${post.reply_to_handle}`}
@@ -207,21 +223,34 @@ export function PostCard({
 
         <RichText
           body={post.body}
-          className="mt-3 text-[21px] leading-[1.45] tracking-[-0.014em]"
+          className="mt-3 text-headline leading-[1.45] tracking-[-0.014em]"
         />
         <QuotedCard post={post} />
 
-        <p className="mt-3.5 text-[13.5px] text-muted">{formatExact(post.created_at)}</p>
+        <p className="mt-3.5 text-caption text-muted">{formatExact(post.created_at)}</p>
 
         {post.like_count + post.repost_count + post.quote_count > 0 ? (
-          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-y border-line py-3 text-[13.5px] text-muted">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-3 text-caption text-muted">
+            {faces.length > 0 ? (
+              <Link
+                href={`${href}/likes`}
+                aria-label="See everyone who liked this post"
+                className="flex -space-x-2 transition-opacity hover:opacity-85"
+              >
+                {faces.map((f) => (
+                  <span key={f.handle} className="ring-2 ring-canvas rounded-full">
+                    <Avatar handle={f.handle} name={f.name} size={22} link={false} />
+                  </span>
+                ))}
+              </Link>
+            ) : null}
             {post.repost_count > 0 ? (
-              <span>
+              <Link href={`${href}/reposts`} className="hover:underline">
                 <b className="tabular font-semibold text-ink">
                   {formatCount(post.repost_count)}
                 </b>{" "}
                 {post.repost_count === 1 ? "repost" : "reposts"}
-              </span>
+              </Link>
             ) : null}
             {post.quote_count > 0 ? (
               <span>
@@ -232,12 +261,12 @@ export function PostCard({
               </span>
             ) : null}
             {post.like_count > 0 ? (
-              <span>
+              <Link href={`${href}/likes`} className="hover:underline">
                 <b className="tabular font-semibold text-ink">
                   {formatCount(post.like_count)}
                 </b>{" "}
                 {post.like_count === 1 ? "like" : "likes"}
-              </span>
+              </Link>
             ) : null}
           </div>
         ) : (
@@ -254,10 +283,10 @@ export function PostCard({
     <article
       data-post-id={post.id}
       onClick={openPost}
-      className={`group/post relative cursor-pointer px-4 pt-3 pb-2 transition-colors hover:bg-surface/55 sm:px-5 ${className}`}
+      className={`group/post relative cursor-pointer px-4 pt-3 pb-2 transition-colors hover:bg-surface-hover sm:px-5 ${className}`}
     >
       {post.reposted_by ? (
-        <div className="mb-1.5 flex items-center gap-1.5 pl-[3.4rem] text-[13px] font-medium text-muted">
+        <div className="mb-1.5 flex items-center gap-1.5 pl-[3.4rem] text-caption font-medium text-muted">
           <RepostIcon size={15} className="text-mint" />
           <Link
             href={`/${post.reposted_by.handle}`}
@@ -273,7 +302,9 @@ export function PostCard({
 
       <div className="flex gap-3">
         <div className="flex shrink-0 flex-col items-center">
-          <Avatar handle={post.author.handle} name={post.author.name} size={44} />
+          <UserHoverCard handle={post.author.handle} signedIn={!!viewerHandle}>
+            <Avatar handle={post.author.handle} name={post.author.name} size={44} />
+          </UserHoverCard>
           {connector ? (
             <span className="mt-1.5 w-px flex-1 bg-line" aria-hidden />
           ) : null}
@@ -281,12 +312,12 @@ export function PostCard({
 
         <div className="min-w-0 flex-1 pb-1">
           <div className="flex items-start gap-2">
-            <AuthorLine post={post} />
+            <AuthorLine post={post} signedIn={!!viewerHandle} />
             {overflow}
           </div>
 
           {post.reply_to_handle && !hideReplyContext ? (
-            <p className="mt-0.5 text-[13.5px] text-muted">
+            <p className="mt-0.5 text-caption text-muted">
               Replying to{" "}
               <Link
                 href={`/${post.reply_to_handle}`}
@@ -298,7 +329,7 @@ export function PostCard({
             </p>
           ) : null}
 
-          <RichText body={post.body} className="mt-1 text-[15.5px]" />
+          <RichText body={post.body} className="mt-1 text-body" />
           <QuotedCard post={post} />
 
           <PostActions post={post} signedIn={!!viewerHandle} className="mt-1.5" />

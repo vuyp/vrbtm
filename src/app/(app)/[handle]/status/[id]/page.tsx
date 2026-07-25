@@ -2,11 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/auth";
-import { getAncestors, getPost, getReplies } from "@/lib/queries";
+import {
+  getAncestors,
+  getPost,
+  getReactorFaces,
+  getThreadReplies,
+} from "@/lib/queries";
 import { PageHeader } from "@/components/PageHeader";
 import { PostCard } from "@/components/PostCard";
 import { Composer } from "@/components/Composer";
-import { Feed } from "@/components/Feed";
+import { ReplyBranches } from "@/components/ReplyBranches";
 import { excerpt } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +48,8 @@ export default async function StatusPage({
   }
 
   const ancestors = getAncestors(id, viewerId);
-  const { posts: replies, hasMore } = getReplies(id, viewerId);
+  const { branches, hasMore } = getThreadReplies({ postId: id, viewerId });
+  const faces = getReactorFaces(id, 5);
 
   return (
     <>
@@ -63,7 +69,12 @@ export default async function StatusPage({
       ) : null}
 
       <div className="border-b border-line">
-        <PostCard post={post} viewerHandle={viewer?.handle ?? null} variant="focus" />
+        <PostCard
+          post={post}
+          viewerHandle={viewer?.handle ?? null}
+          variant="focus"
+          faces={faces}
+        />
       </div>
 
       {viewer ? (
@@ -75,7 +86,7 @@ export default async function StatusPage({
           />
         </div>
       ) : (
-        <div className="border-b border-line px-4 py-4 text-center text-[14.5px] text-muted sm:px-5">
+        <div className="border-b border-line px-4 py-4 text-center text-ui text-muted sm:px-5">
           <Link href="/login" className="font-semibold text-accent hover:underline">
             Sign in
           </Link>{" "}
@@ -83,16 +94,11 @@ export default async function StatusPage({
         </div>
       )}
 
-      <Feed
-        initial={replies}
+      <ReplyBranches
+        initial={branches}
         hasMore={hasMore}
-        source={`replies:${post.id}`}
+        postId={post.id}
         viewerHandle={viewer?.handle ?? null}
-        hideReplyContext
-        empty={{
-          title: "No replies yet",
-          body: "Be the first to respond — thoughtfully, ideally.",
-        }}
       />
     </>
   );

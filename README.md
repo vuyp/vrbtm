@@ -50,22 +50,37 @@ weighting toward accounts you follow. *Following* is strictly chronological and
 includes reposts from people you follow. *Latest* is everything, newest first.
 Every list pages itself as you scroll.
 
-**Conversations.** Replies are properly threaded — a post page shows its
-ancestor chain, the focused post, and its replies ranked by engagement. Quote
-posts embed the original in full.
+**Composing.** Typing `@` or `#` opens an inline picker — people you follow
+first, then prefix matches — driven entirely from the keyboard. Unposted text is
+kept per context, so closing the modal or navigating away never loses a draft.
+Posts appear in the feed the moment they're written, and a pill announces
+anything published by other people since you loaded the page.
+
+**Conversations.** A thread is rendered as branches, not a flat run of replies:
+each direct reply carries a glimpse of the discussion beneath it, connected by a
+rail, with a link into the deeper sub-thread. A post page shows its ancestor
+chain, the focused post, and who liked or reposted it.
 
 **Discovery.** Hashtags are indexed as posts are written and drive the trending
 panel and topic pages. Search covers posts, people and topics. `⌘K` opens a
 command palette with type-ahead over people and topics plus every navigation
 action.
 
-**Keyboard.** `N` compose · `/` search · `G` then `H`/`E`/`N`/`B`/`P` to
-navigate · `T` toggle theme · `?` for the full list.
+**Reading people.** Hovering a name or portrait opens a profile card — bio,
+reach, whether they follow you, and a follow button — without leaving the page.
+Every post's engagement is inspectable: the facepile and counts on a post lead to
+the full list of who liked or reposted it.
+
+**Keyboard.** `J`/`K` move through the feed and `Enter` opens the selected post ·
+`N` compose · `/` search · `G` then `H`/`E`/`N`/`B`/`P` to navigate · `T` toggle
+theme · `?` for the full list. Dialogs trap Tab and hand focus back to whatever
+opened them.
 
 **Design.** Ink-on-black and ink-on-paper themes, resolved before first paint so
 there's no flash. Avatars and profile banners are generated deterministically
-from each handle — no uploads, no broken images. Every colour is a semantic
-token that swaps per theme, so no component carries a `dark:` variant.
+from each handle — no uploads, no broken images. Colour *and* type are semantic
+tokens: components ask for `text-meta` or `bg-surface`, never a pixel size or a
+`dark:` variant, so how a timestamp reads is decided once.
 
 ## Architecture
 
@@ -101,6 +116,13 @@ A few decisions worth knowing about:
 - **Base CSS is layered.** Base element styles sit inside Tailwind's `base`
   layer — unlayered CSS outranks every utility, which silently breaks things
   like `text-canvas` on a `<button>`.
+- **Focus history is tracked, not sampled.** A dialog can't read
+  `document.activeElement` on mount — React applies `autoFocus` during commit,
+  so it would restore focus to itself. `lib/focus-history.ts` records the last
+  element focused outside any dialog instead.
+- **Feed rows animate with `backwards` fill.** An element left in a filling
+  animation keeps the stacking context its transform created, which trapped
+  hover cards beneath later rows.
 
 ## Commands
 

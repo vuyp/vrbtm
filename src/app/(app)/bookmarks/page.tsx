@@ -29,7 +29,7 @@ export default async function BookmarksPage() {
           action: (
             <Link
               href="/explore"
-              className="rounded-full bg-accent px-5 py-2.5 text-[14.5px] font-semibold text-on-accent transition hover:brightness-110"
+              className="rounded-full bg-accent px-5 py-2.5 text-ui font-semibold text-on-accent transition hover:brightness-110"
             >
               Find something to save
             </Link>

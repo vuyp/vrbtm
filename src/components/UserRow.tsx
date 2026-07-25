@@ -16,7 +16,7 @@ export function UserRow({
   className?: string;
 }) {
   return (
-    <div className={`flex items-start gap-3 px-4 py-3 transition-colors hover:bg-surface/55 sm:px-5 ${className}`}>
+    <div className={`flex items-start gap-3 px-4 py-3 transition-colors hover:bg-surface-hover sm:px-5 ${className}`}>
       <Avatar handle={user.handle} name={user.name} size={44} />
 
       <div className="min-w-0 flex-1">
@@ -24,7 +24,7 @@ export function UserRow({
           <div className="min-w-0">
             <Link
               href={`/${user.handle}`}
-              className="flex items-center gap-1 text-[15px] font-semibold tracking-[-0.01em] hover:underline underline-offset-2"
+              className="flex items-center gap-1 text-body font-semibold tracking-[-0.01em] hover:underline underline-offset-2"
             >
               <span className="truncate">{user.name}</span>
               {user.verified ? (
@@ -32,9 +32,9 @@ export function UserRow({
               ) : null}
             </Link>
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-[14px] text-muted">@{user.handle}</span>
+              <span className="truncate text-ui text-muted">@{user.handle}</span>
               {user.follows_you && showBio ? (
-                <span className="shrink-0 rounded-[5px] bg-surface-2 px-1.5 py-0.5 text-[11px] font-medium text-muted">
+                <span className="shrink-0 rounded-[5px] bg-surface-2 px-1.5 py-0.5 text-micro font-medium text-muted">
                   Follows you
                 </span>
               ) : null}
@@ -53,7 +53,7 @@ export function UserRow({
         </div>
 
         {showBio && user.bio ? (
-          <p className="mt-1 line-clamp-2 text-[14px] leading-snug text-muted">
+          <p className="mt-1 line-clamp-2 text-ui leading-snug text-muted">
             {user.bio}
           </p>
         ) : null}

@@ -76,7 +76,7 @@ function ActionButton({
       </span>
       {count !== undefined ? (
         <span
-          className={`tabular min-w-[1ch] text-[13px] transition-colors ${
+          className={`tabular min-w-[1ch] text-meta transition-colors ${
             count === 0 ? "opacity-0" : "opacity-100"
           }`}
         >

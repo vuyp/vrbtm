@@ -39,7 +39,7 @@ export function SearchBox({
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
         aria-label="Search Verbatim"
-        className="w-full rounded-full border border-line bg-surface py-2.5 pr-4 pl-10.5 text-[14.5px] outline-none transition-colors placeholder:text-faint focus:border-accent-line focus:bg-canvas"
+        className="w-full rounded-full border border-line bg-surface py-2.5 pr-4 pl-10.5 text-ui outline-none transition-colors placeholder:text-faint focus:border-accent-line focus:bg-canvas"
       />
     </form>
   );

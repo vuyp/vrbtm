@@ -46,11 +46,11 @@ export function PageHeader({
           <LogoMark size={28} />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[18px] font-semibold tracking-[-0.018em]">
+          <h1 className="truncate text-title font-semibold tracking-[-0.018em]">
             {title}
           </h1>
           {subtitle ? (
-            <p className="truncate text-[13px] text-muted">{subtitle}</p>
+            <p className="truncate text-meta text-muted">{subtitle}</p>
           ) : null}
         </div>
         {right ? <div className="shrink-0">{right}</div> : null}
@@ -77,7 +77,7 @@ export function Tabs({
             href={item.href}
             scroll={false}
             aria-current={active ? "page" : undefined}
-            className={`relative flex-1 shrink-0 px-4 py-3 text-center text-[14.5px] whitespace-nowrap transition-colors ${
+            className={`relative flex-1 shrink-0 px-4 py-3 text-center text-ui whitespace-nowrap transition-colors ${
               active ? "font-semibold text-ink" : "text-muted hover:bg-surface-2"
             }`}
           >

@@ -78,7 +78,7 @@ export function Sidebar({
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex items-center gap-3.5 rounded-full px-3 py-2.5 text-[16.5px] transition-colors xl:pr-6 ${
+              className={`group relative flex items-center gap-3.5 rounded-full px-3 py-2.5 text-lede transition-colors xl:pr-6 ${
                 active
                   ? "font-semibold text-ink"
                   : "text-muted hover:bg-surface-2 hover:text-ink"
@@ -87,7 +87,7 @@ export function Sidebar({
               <span className="relative grid size-7 shrink-0 place-items-center">
                 <Icon size={24} />
                 {badge ? (
-                  <span className="tabular absolute -top-1 -right-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-accent px-1 text-[10.5px] font-bold text-on-accent ring-2 ring-canvas">
+                  <span className="tabular absolute -top-1 -right-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-accent px-1 text-micro font-bold text-on-accent ring-2 ring-canvas">
                     {badge > 99 ? "99+" : badge}
                   </span>
                 ) : null}
@@ -108,7 +108,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => composer.open()}
-          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-[15.5px] font-semibold text-on-accent transition hover:brightness-110 active:scale-[.98] xl:w-full"
+          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-body font-semibold text-on-accent transition hover:brightness-110 active:scale-[.98] xl:w-full"
         >
           <FeatherIcon size={20} className="xl:hidden" />
           <span className="hidden xl:inline">Post</span>
@@ -116,7 +116,7 @@ export function Sidebar({
       ) : (
         <Link
           href="/signup"
-          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-[15.5px] font-semibold text-on-accent transition hover:brightness-110"
+          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-body font-semibold text-on-accent transition hover:brightness-110"
         >
           <FeatherIcon size={20} className="xl:hidden" />
           <span className="hidden xl:inline">Join Verbatim</span>
@@ -136,10 +136,10 @@ export function Sidebar({
               >
                 <Avatar handle={viewer.handle} name={viewer.name} size={38} link={false} />
                 <span className="hidden min-w-0 flex-1 xl:block">
-                  <span className="block truncate text-[14.5px] font-semibold">
+                  <span className="block truncate text-ui font-semibold">
                     {viewer.name}
                   </span>
-                  <span className="block truncate text-[13.5px] text-muted">
+                  <span className="block truncate text-caption text-muted">
                     @{viewer.handle}
                   </span>
                 </span>
@@ -150,7 +150,7 @@ export function Sidebar({
             {(close) => (
               <>
                 <div className="flex items-center justify-between gap-3 px-3 py-2">
-                  <span className="text-[13.5px] font-medium text-muted">Appearance</span>
+                  <span className="text-caption font-medium text-muted">Appearance</span>
                   <ThemeToggle />
                 </div>
                 <div className="my-1 h-px bg-line" />
@@ -181,7 +181,7 @@ export function Sidebar({
             <ThemeToggle className="xl:self-center" />
             <Link
               href="/login"
-              className="hidden rounded-full border border-line py-2.5 text-center text-[14.5px] font-semibold transition hover:bg-surface-2 xl:block"
+              className="hidden rounded-full border border-line py-2.5 text-center text-ui font-semibold transition hover:bg-surface-2 xl:block"
             >
               Sign in
             </Link>

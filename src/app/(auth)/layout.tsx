@@ -62,7 +62,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       </aside>
 
       {/* Form panel */}
-      <main className="flex flex-col">
+      <main id="main" className="flex flex-col">
         <div className="flex items-center justify-between p-5">
           <Logo size={30} className="lg:hidden" />
           <span className="hidden lg:block" />

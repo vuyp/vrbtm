@@ -70,7 +70,7 @@ function Row({ n }: { n: Notification }) {
   return (
     <Link
       href={href}
-      className={`relative flex gap-3 border-b border-line px-4 py-3.5 transition-colors hover:bg-surface/55 sm:px-5 ${
+      className={`relative flex gap-3 border-b border-line px-4 py-3.5 transition-colors hover:bg-surface-hover sm:px-5 ${
         n.unread ? "bg-accent-soft/40" : ""
       }`}
     >
@@ -86,14 +86,14 @@ function Row({ n }: { n: Notification }) {
             <Avatar key={a.id} handle={a.handle} name={a.name} size={32} link={false} />
           ))}
         </span>
-        <span className="mt-1.5 block text-[14.5px] leading-snug">
+        <span className="mt-1.5 block text-ui leading-snug">
           {describeActors(n)}{" "}
           <span className="text-muted">
             {mark.verb} · <RelativeTime ts={n.created_at} className="text-faint" />
           </span>
         </span>
         {n.post ? (
-          <span className="mt-1 block text-[14px] leading-snug text-muted">
+          <span className="mt-1 block text-caption leading-snug text-muted">
             {excerpt(n.post.body, 120)}
           </span>
         ) : null}

@@ -32,7 +32,7 @@ export default async function ExplorePage() {
 
       {trends.length > 0 ? (
         <section className="border-b border-line px-4 py-5 sm:px-5">
-          <h2 className="mb-3 flex items-center gap-2 text-[15px] font-semibold tracking-[-0.012em]">
+          <h2 className="mb-3 flex items-center gap-2 text-body font-semibold tracking-[-0.012em]">
             <TrendIcon size={17} className="text-accent" />
             Trending topics
           </h2>
@@ -43,14 +43,14 @@ export default async function ExplorePage() {
                   href={`/tag/${encodeURIComponent(t.tag)}`}
                   className="group flex items-center gap-3 rounded-[14px] border border-line bg-surface/60 px-3.5 py-3 transition-all hover:-translate-y-px hover:border-accent-line hover:bg-surface-2"
                 >
-                  <span className="wordmark tabular w-6 shrink-0 text-[19px] text-faint transition-colors group-hover:text-accent">
+                  <span className="wordmark tabular w-6 shrink-0 text-title text-faint transition-colors group-hover:text-accent">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-[15px] font-semibold tracking-[-0.01em]">
+                    <span className="block truncate text-body font-semibold tracking-[-0.01em]">
                       #{t.tag}
                     </span>
-                    <span className="text-[12.5px] text-muted">
+                    <span className="text-meta text-muted">
                       {formatCount(t.posts)} {t.posts === 1 ? "post" : "posts"} ·{" "}
                       {formatCount(t.authors)} {t.authors === 1 ? "voice" : "voices"}
                     </span>
@@ -64,7 +64,7 @@ export default async function ExplorePage() {
 
       {people.length > 0 ? (
         <section className="border-b border-line py-4">
-          <h2 className="mb-1 flex items-center gap-2 px-4 text-[15px] font-semibold tracking-[-0.012em] sm:px-5">
+          <h2 className="mb-1 flex items-center gap-2 px-4 text-body font-semibold tracking-[-0.012em] sm:px-5">
             <SparkIcon size={17} className="text-accent" />
             Voices worth following
           </h2>
@@ -78,7 +78,7 @@ export default async function ExplorePage() {
         </section>
       ) : null}
 
-      <h2 className="px-4 pt-5 pb-3 text-[15px] font-semibold tracking-[-0.012em] sm:px-5">
+      <h2 className="px-4 pt-5 pb-3 text-body font-semibold tracking-[-0.012em] sm:px-5">
         Rising posts
       </h2>
       <Feed

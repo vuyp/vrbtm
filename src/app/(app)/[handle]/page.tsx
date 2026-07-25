@@ -41,10 +41,10 @@ const TABS: { key: ProfileTab; label: string }[] = [
 function Stat({ href, value, label }: { href: string; value: number; label: string }) {
   return (
     <Link href={href} className="group flex items-baseline gap-1.5">
-      <span className="tabular text-[15px] font-semibold group-hover:underline">
+      <span className="tabular text-body font-semibold group-hover:underline">
         {formatCount(value)}
       </span>
-      <span className="text-[14px] text-muted group-hover:underline">{label}</span>
+      <span className="text-ui text-muted group-hover:underline">{label}</span>
     </Link>
   );
 }
@@ -107,7 +107,7 @@ export default async function ProfilePage({
             {isSelf ? (
               <Link
                 href="/settings"
-                className="rounded-full border border-line-strong px-4 py-2 text-[14.5px] font-semibold transition hover:bg-surface-2"
+                className="rounded-full border border-line-strong px-4 py-2 text-ui font-semibold transition hover:bg-surface-2"
               >
                 Edit profile
               </Link>
@@ -130,12 +130,12 @@ export default async function ProfilePage({
             ) : null}
           </h2>
           <div className="mt-0.5 flex flex-wrap items-center gap-2">
-            <span className="text-[15px] text-muted">@{user.handle}</span>
+            <span className="text-body text-muted">@{user.handle}</span>
             {user.pronouns ? (
-              <span className="text-[13.5px] text-faint">{user.pronouns}</span>
+              <span className="text-caption text-faint">{user.pronouns}</span>
             ) : null}
             {followsYou ? (
-              <span className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 text-[11.5px] font-medium text-muted">
+              <span className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 text-micro font-medium text-muted">
                 Follows you
               </span>
             ) : null}
@@ -143,10 +143,10 @@ export default async function ProfilePage({
         </div>
 
         {user.bio ? (
-          <p className="prose-post mt-3 text-[15.5px]">{user.bio}</p>
+          <p className="prose-post mt-3 text-body">{user.bio}</p>
         ) : null}
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[14px] text-muted">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-ui text-muted">
           {user.location ? (
             <span className="inline-flex items-center gap-1.5">
               <PinIcon size={16} className="text-faint" />

@@ -230,16 +230,16 @@ export function CommandPalette({
           onKeyDown={onKeyDown}
           placeholder="Search people, topics, or jump anywhere…"
           aria-label="Command palette"
-          className="w-full bg-transparent text-[16px] outline-none placeholder:text-faint"
+          className="w-full bg-transparent text-lede outline-none placeholder:text-faint"
         />
-        <kbd className="hidden shrink-0 rounded border border-line bg-surface-2 px-1.5 py-0.5 text-[11px] text-muted sm:block">
+        <kbd className="hidden shrink-0 rounded border border-line bg-surface-2 px-1.5 py-0.5 text-micro text-muted sm:block">
           Esc
         </kbd>
       </div>
 
       <div ref={listRef} className="max-h-[52vh] overflow-y-auto p-1.5">
         {flat.length === 0 ? (
-          <p className="px-3 py-8 text-center text-[14px] text-muted">
+          <p className="px-3 py-8 text-center text-ui text-muted">
             Nothing matches that yet.
           </p>
         ) : (
@@ -257,9 +257,9 @@ export function CommandPalette({
               <span className="grid size-6 shrink-0 place-items-center text-muted">
                 {c.icon}
               </span>
-              <span className="min-w-0 flex-1 truncate text-[14.5px]">{c.label}</span>
+              <span className="min-w-0 flex-1 truncate text-ui">{c.label}</span>
               {c.hint ? (
-                <span className="shrink-0 text-[13px] text-faint">{c.hint}</span>
+                <span className="shrink-0 text-meta text-faint">{c.hint}</span>
               ) : null}
             </button>
           ))

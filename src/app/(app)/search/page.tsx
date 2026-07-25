@@ -73,16 +73,16 @@ export default async function SearchPage({
 
       {tab !== "posts" && tags.length > 0 ? (
         <section className="border-b border-line px-4 py-4 sm:px-5">
-          <h2 className="mb-2 text-[14px] font-semibold text-muted">Topics</h2>
+          <h2 className="mb-2 text-ui font-semibold text-muted">Topics</h2>
           <ul className="flex flex-wrap gap-2">
             {tags.map((t) => (
               <li key={t.tag}>
                 <Link
                   href={`/tag/${encodeURIComponent(t.tag)}`}
-                  className="inline-flex items-baseline gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[14px] transition-colors hover:border-accent-line hover:text-accent"
+                  className="inline-flex items-baseline gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-ui transition-colors hover:border-accent-line hover:text-accent"
                 >
                   <span className="font-medium">#{t.tag}</span>
-                  <span className="text-[12px] text-faint">{formatCount(t.posts)}</span>
+                  <span className="text-micro text-faint">{formatCount(t.posts)}</span>
                 </Link>
               </li>
             ))}
@@ -92,7 +92,7 @@ export default async function SearchPage({
 
       {tab !== "posts" && people.length > 0 ? (
         <section className="border-b border-line py-2">
-          <h2 className="px-4 py-2 text-[14px] font-semibold text-muted sm:px-5">
+          <h2 className="px-4 py-2 text-ui font-semibold text-muted sm:px-5">
             People
           </h2>
           <ul>
@@ -105,7 +105,7 @@ export default async function SearchPage({
           {tab !== "people" && people.length >= 3 ? (
             <Link
               href={`${base}&tab=people`}
-              className="block px-4 py-2.5 text-[14px] text-accent hover:underline sm:px-5"
+              className="block px-4 py-2.5 text-ui text-accent hover:underline sm:px-5"
             >
               See all people matching “{query}”
             </Link>
@@ -115,7 +115,7 @@ export default async function SearchPage({
 
       {tab !== "people" ? (
         <>
-          <h2 className="px-4 pt-4 pb-2 text-[14px] font-semibold text-muted sm:px-5">
+          <h2 className="px-4 pt-4 pb-2 text-ui font-semibold text-muted sm:px-5">
             Posts
           </h2>
           <Feed

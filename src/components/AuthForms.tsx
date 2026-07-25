@@ -12,7 +12,7 @@ import { HANDLE_RE } from "@/lib/validation";
 import { Avatar } from "./Avatar";
 
 const inputClass =
-  "w-full rounded-[12px] border border-line bg-surface px-3.5 py-3 text-[15.5px] outline-none transition-colors placeholder:text-faint focus:border-accent-line focus:bg-canvas";
+  "w-full rounded-[12px] border border-line bg-surface px-3.5 py-3 text-body outline-none transition-colors placeholder:text-faint focus:border-accent-line focus:bg-canvas";
 
 function Field({
   label,
@@ -27,12 +27,12 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[13.5px] font-medium text-muted">{label}</span>
+      <span className="mb-1.5 block text-caption font-medium text-muted">{label}</span>
       {children}
       {error ? (
-        <span className="mt-1.5 block text-[13px] text-rose">{error}</span>
+        <span className="mt-1.5 block text-meta text-rose">{error}</span>
       ) : hint ? (
-        <span className="mt-1.5 block text-[12.5px] text-faint">{hint}</span>
+        <span className="mt-1.5 block text-meta text-faint">{hint}</span>
       ) : null}
     </label>
   );
@@ -43,7 +43,7 @@ function FormError({ message }: { message?: string }) {
   return (
     <p
       role="alert"
-      className="rounded-[12px] border border-rose/30 bg-rose-soft px-3.5 py-2.5 text-[13.5px] text-rose"
+      className="rounded-[12px] border border-rose/30 bg-rose-soft px-3.5 py-2.5 text-caption text-rose"
     >
       {message}
     </p>
@@ -55,7 +55,7 @@ function SubmitButton({ pending, children }: { pending: boolean; children: strin
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded-full bg-accent py-3 text-[15.5px] font-semibold text-on-accent transition enabled:hover:brightness-110 enabled:active:scale-[.99] disabled:opacity-60"
+      className="w-full rounded-full bg-accent py-3 text-body font-semibold text-on-accent transition enabled:hover:brightness-110 enabled:active:scale-[.99] disabled:opacity-60"
     >
       {pending ? "One moment…" : children}
     </button>
@@ -74,7 +74,7 @@ export function LogInForm({
   return (
     <div>
       <h1 className="wordmark text-[40px] leading-none">Welcome back</h1>
-      <p className="mt-2 text-[15px] text-muted">
+      <p className="mt-2 text-body text-muted">
         Sign in to keep the conversation going.
       </p>
 
@@ -109,7 +109,7 @@ export function LogInForm({
         <div className="mt-8">
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-line" />
-            <span className="text-[12.5px] text-faint">or look around as</span>
+            <span className="text-meta text-faint">or look around as</span>
             <span className="h-px flex-1 bg-line" />
           </div>
           <div className="mt-4 grid gap-2">
@@ -122,21 +122,21 @@ export function LogInForm({
               >
                 <Avatar handle={a.handle} name={a.name} size={34} link={false} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14.5px] font-semibold">
+                  <span className="block truncate text-ui font-semibold">
                     {a.name}
                   </span>
-                  <span className="block truncate text-[13px] text-muted">
+                  <span className="block truncate text-meta text-muted">
                     @{a.handle}
                   </span>
                 </span>
-                <span className="shrink-0 text-[13px] text-accent">Enter →</span>
+                <span className="shrink-0 text-meta text-accent">Enter →</span>
               </button>
             ))}
           </div>
         </div>
       ) : null}
 
-      <p className="mt-8 text-center text-[14.5px] text-muted">
+      <p className="mt-8 text-center text-ui text-muted">
         New here?{" "}
         <Link href="/signup" className="font-semibold text-accent hover:underline">
           Create an account
@@ -155,7 +155,7 @@ export function SignUpForm({ next }: { next?: string }) {
   return (
     <div>
       <h1 className="wordmark text-[40px] leading-none">Claim your handle</h1>
-      <p className="mt-2 text-[15px] text-muted">
+      <p className="mt-2 text-body text-muted">
         One account, one voice. It takes about twenty seconds.
       </p>
 
@@ -184,7 +184,7 @@ export function SignUpForm({ next }: { next?: string }) {
           }
         >
           <span className="relative block">
-            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[15.5px] text-faint">
+            <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-body text-faint">
               @
             </span>
             <input
@@ -232,11 +232,11 @@ export function SignUpForm({ next }: { next?: string }) {
         <SubmitButton pending={pending}>Create account</SubmitButton>
       </form>
 
-      <p className="mt-6 text-center text-[13px] leading-relaxed text-faint">
+      <p className="mt-6 text-center text-meta leading-relaxed text-faint">
         Everything you post on Verbatim is public. Be someone worth quoting.
       </p>
 
-      <p className="mt-6 text-center text-[14.5px] text-muted">
+      <p className="mt-6 text-center text-ui text-muted">
         Already have an account?{" "}
         <Link href="/login" className="font-semibold text-accent hover:underline">
           Sign in

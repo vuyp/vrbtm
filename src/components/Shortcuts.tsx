@@ -176,14 +176,14 @@ export function ShortcutsProvider({
           {SHORTCUTS.map((s) => (
             <li
               key={s.label}
-              className="flex items-center justify-between gap-4 rounded-[10px] px-3 py-2.5 text-[14.5px] hover:bg-surface-2"
+              className="flex items-center justify-between gap-4 rounded-[10px] px-3 py-2.5 text-ui hover:bg-surface-2"
             >
               <span className="text-muted">{s.label}</span>
               <span className="flex shrink-0 gap-1">
                 {s.keys.map((k) => (
                   <kbd
                     key={k}
-                    className="grid h-6 min-w-6 place-items-center rounded-[6px] border border-line bg-surface-2 px-1.5 text-[12px] font-medium text-ink"
+                    className="grid h-6 min-w-6 place-items-center rounded-[6px] border border-line bg-surface-2 px-1.5 text-micro font-medium text-ink"
                   >
                     {k}
                   </kbd>

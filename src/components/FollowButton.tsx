@@ -31,7 +31,7 @@ export function FollowButton({
   const label = active ? (hovered ? "Unfollow" : "Following") : "Follow";
 
   const dims =
-    size === "sm" ? "px-3.5 py-1.5 text-[13.5px]" : "px-5 py-2 text-[14.5px]";
+    size === "sm" ? "px-3.5 py-1.5 text-caption" : "px-5 py-2 text-ui";
 
   return (
     <button

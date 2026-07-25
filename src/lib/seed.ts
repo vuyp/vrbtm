@@ -1,7 +1,7 @@
 import type DatabaseType from "better-sqlite3";
 import { hashPassword } from "./passwords.ts";
 import { extractTags } from "./text.ts";
-import { SEED_POSTS, SEED_USERS, type SeedPost } from "./seed-data.ts";
+import { SEED_POSTS, SEED_USERS } from "./seed-data.ts";
 
 /** Shared password for every seeded account. */
 export const DEMO_PASSWORD = "verbatim";
@@ -113,7 +113,7 @@ export function seedDatabase(db: DatabaseType.Database): void {
     const allPosts: { id: string; authorId: string; at: number; heat: number }[] = [];
 
     const addPost = (
-      seed: SeedPost | { by: string; body: string },
+      seed: { by: string; body: string },
       at: number,
       replyTo: { id: string; authorId: string; rootId: string } | null,
       quoteOf: { id: string; authorId: string } | null,
@@ -167,13 +167,28 @@ export function seedDatabase(db: DatabaseType.Database): void {
         // Replies land in order, between the parent and now.
         const gap = age * (0.12 + 0.2 * r + rand() * 0.12);
         const replyAt = Math.min(now - 60_000, at + Math.floor(gap));
-        addPost(
+        const posted = addPost(
           reply,
           replyAt,
           { id: root.id, authorId: root.authorId, rootId: root.id },
           null,
           heat * 0.45,
         );
+
+        // Responses to a reply, so conversations actually branch.
+        (reply.replies ?? []).forEach((child, c) => {
+          const childAt = Math.min(
+            now - 30_000,
+            replyAt + Math.floor((now - replyAt) * (0.15 + 0.25 * c + rand() * 0.1)),
+          );
+          addPost(
+            child,
+            childAt,
+            { id: posted.id, authorId: posted.authorId, rootId: root.id },
+            null,
+            heat * 0.28,
+          );
+        });
       });
 
       if (seed.quotedBy) {
