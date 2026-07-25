@@ -11,10 +11,10 @@ palette — built on Next.js with SQLite underneath.
 
 **In the browser (no setup):**
 
-[**▶ Open in GitHub Codespaces**](https://codespaces.new/vuyp/vrbtm?ref=claude/verbatim-social-platform-x77qks&quickstart=1)
+[**▶ Open in GitHub Codespaces**](https://codespaces.new/vuyp/vrbtm?ref=claude/verbatim-social-platform-x77qks)
 
-The devcontainer installs dependencies, seeds the database and starts the dev
-server automatically. When the port-forward notification appears, open port
+The devcontainer installs dependencies and starts the dev server
+automatically; the database seeds itself on the first request. When the port-forward notification appears, open port
 **3000** — or find it in the **Ports** tab. The forwarded URL is private to your
 GitHub account; use *Ports → Visibility → Public* to share it.
 
