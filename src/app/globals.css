@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+/*
+ * Verbatim's design language: ink on paper.
+ *
+ * Semantic colours are plain CSS variables that swap per theme, then handed to
+ * Tailwind via `@theme inline`. That means `bg-surface` or `text-muted` is
+ * automatically correct in both themes — no `dark:` prefix anywhere in the app.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --canvas: #08080a;
+  --canvas-veil: rgba(8, 8, 10, 0.72);
+  --surface: #101013;
+  --surface-2: #17171c;
+  --surface-3: #1f1f26;
+  --line: #26262e;
+  --line-strong: #33333d;
+
+  --ink: #f3f3f5;
+  --ink-2: #9b9ba7;
+  --ink-3: #6a6a76;
+
+  --accent: #ff5b34;
+  --accent-soft: rgba(255, 91, 52, 0.14);
+  --accent-line: rgba(255, 91, 52, 0.32);
+  --on-accent: #120603;
+
+  --rose: #f8496b;
+  --rose-soft: rgba(248, 73, 107, 0.13);
+  --mint: #2fd68a;
+  --mint-soft: rgba(47, 214, 138, 0.13);
+  --sky: #43b0f5;
+  --sky-soft: rgba(67, 176, 245, 0.13);
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+  --shadow-pop: 0 24px 70px -24px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --grain-opacity: 0.035;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --canvas: #fbfaf7;
+  --canvas-veil: rgba(251, 250, 247, 0.76);
+  --surface: #ffffff;
+  --surface-2: #f5f3ee;
+  --surface-3: #ece9e2;
+  --line: #e5e1d8;
+  --line-strong: #d5d0c4;
+
+  --ink: #16161a;
+  --ink-2: #6c6c76;
+  --ink-3: #9a9aa3;
+
+  --accent: #e0421a;
+  --accent-soft: rgba(224, 66, 26, 0.1);
+  --accent-line: rgba(224, 66, 26, 0.28);
+  --on-accent: #fff8f5;
+
+  --rose: #e11d48;
+  --rose-soft: rgba(225, 29, 72, 0.09);
+  --mint: #0f9d58;
+  --mint-soft: rgba(15, 157, 88, 0.1);
+  --sky: #0b83d9;
+  --sky-soft: rgba(11, 131, 217, 0.1);
+
+  --shadow-card: 0 1px 2px rgba(24, 20, 12, 0.05), 0 12px 28px -18px rgba(24, 20, 12, 0.22);
+  --shadow-pop: 0 24px 60px -26px rgba(24, 20, 12, 0.3), 0 2px 6px rgba(24, 20, 12, 0.06);
+  --grain-opacity: 0.02;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-2);
+  --color-faint: var(--ink-3);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-on-accent: var(--on-accent);
+
+  --color-rose: var(--rose);
+  --color-rose-soft: var(--rose-soft);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-display: var(--font-display-serif), "Iowan Old Style", "Palatino Linotype",
+    ui-serif, Georgia, serif;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --animate-fade-up: fade-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.3s ease both;
+  --animate-pop: pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-sheen: sheen 1.6s linear infinite;
+  --animate-rise: rise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes pop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.32); }
+  70%  { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+@keyframes sheen {
+  from { background-position: -220% 0; }
+  to   { background-position: 220% 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ring-out {
+  from { opacity: 0.55; transform: scale(0.5); }
+  to   { opacity: 0; transform: scale(2.1); }
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+
+/*
+ * These live in Tailwind's `base` layer on purpose. Unlayered CSS outranks
+ * every layered utility, so `button { color: inherit }` at the top level would
+ * silently beat `text-canvas` on every button in the app.
+ */
+@layer base {
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv05" 1, "cv08" 1, "ss03" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: break-word;
+}
+
+/* A whisper of paper grain keeps large flat areas from looking like plastic. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid var(--canvas);
+  border-radius: 10px;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+input, textarea, button, select { font: inherit; color: inherit; }
+textarea { field-sizing: content; }
+
+}
+
+/* ── Component utilities ──────────────────────────────────────────────────── */
+
+@utility glass {
+  background: var(--canvas-veil);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+}
+
+@utility hairline {
+  border-bottom: 1px solid var(--line);
+}
+
+/** The wordmark's tight, high-contrast serif setting. */
+@utility wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 8%,
+    var(--surface-3) 22%,
+    var(--surface-2) 36%
+  );
+  background-size: 220% 100%;
+  animation: var(--animate-sheen);
+  border-radius: var(--radius-sm);
+}
+
+/** Post bodies: generous measure, comfortable rhythm. */
+@utility prose-post {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
