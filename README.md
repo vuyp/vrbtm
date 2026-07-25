@@ -7,13 +7,26 @@ chronological feed, threaded replies, quote posts, reposts, likes, bookmarks,
 follows, hashtags, trending topics, search, grouped notifications and a command
 palette — built on Next.js with SQLite underneath.
 
+## Run it
+
+**In the browser (no setup):**
+
+[**▶ Open in GitHub Codespaces**](https://codespaces.new/vuyp/vrbtm?ref=claude/verbatim-social-platform-x77qks&quickstart=1)
+
+The devcontainer installs dependencies, seeds the database and starts the dev
+server automatically. When the port-forward notification appears, open port
+**3000** — or find it in the **Ports** tab. The forwarded URL is private to your
+GitHub account; use *Ports → Visibility → Public* to share it.
+
+**Locally:**
+
 ```bash
 npm install
 npm run dev          # http://localhost:3000
 ```
 
-The database creates and seeds itself on first run. There is nothing else to
-configure.
+Either way the database creates and seeds itself on first run. There is nothing
+to configure.
 
 ## Signing in
 
@@ -108,5 +121,15 @@ npm run shots      # screenshot every page, light and dark
 
 The database file lives at `data/verbatim.db` and is gitignored. Set
 `VERBATIM_DB` to move it, or `VERBATIM_NO_SEED=1` to skip first-run seeding.
+
+Cloud dev environments serve the app from a different hostname than the server
+binds to, and Next.js rejects Server Actions whose `Origin` doesn't match the
+forwarded host — which looks like every button silently doing nothing. The
+Codespaces and Gitpod preview domains are trusted in `next.config.ts`; add any
+other host with `VERBATIM_ALLOWED_ORIGINS=my-host.example.com` at build time.
+
+Because the data lives in a SQLite file on disk, deploy this to somewhere with
+a persistent filesystem (a container, a VM, Fly, Railway). On a read-only or
+per-request-ephemeral serverless filesystem, writes will not survive.
 
 Everything posted on Verbatim is public. Bookmarks are the one private surface.
