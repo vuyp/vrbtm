@@ -1,5 +1,10 @@
 import { currentUser } from "@/lib/auth";
-import { getSuggestions, getTrends, getUnreadCount } from "@/lib/queries";
+import {
+  getFollowedTopics,
+  getSuggestions,
+  getTrends,
+  getUnreadCount,
+} from "@/lib/queries";
 import { ComposerProvider } from "@/components/ComposerProvider";
 import { PostStreamProvider } from "@/components/PostStream";
 import { ShortcutsProvider } from "@/components/Shortcuts";
@@ -16,8 +21,9 @@ export default async function AppLayout({
   const viewer = await currentUser();
   const viewerId = viewer?.id ?? "";
   const unread = viewer ? getUnreadCount(viewer.id) : 0;
-  const trends = getTrends(6);
+  const trends = getTrends(6, viewerId);
   const suggestions = getSuggestions(viewerId, 3);
+  const topics = getFollowedTopics(viewerId, 6);
 
   return (
     <PostStreamProvider>
@@ -42,6 +48,7 @@ export default async function AppLayout({
               <RightRail
                 trends={trends}
                 suggestions={suggestions}
+                topics={topics}
                 signedIn={!!viewer}
               />
             </RailSlot>

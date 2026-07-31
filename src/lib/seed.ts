@@ -64,6 +64,22 @@ export function seedDatabase(db: DatabaseType.Database): void {
     `INSERT INTO notifications (id, user_id, actor_id, type, post_id, created_at, read_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
   );
+  const insertPoll = db.prepare(
+    `INSERT INTO polls (post_id, closes_at, created_at) VALUES (?, ?, ?)`,
+  );
+  const insertPollOption = db.prepare(
+    `INSERT INTO poll_options (id, post_id, position, label) VALUES (?, ?, ?, ?)`,
+  );
+  const insertVote = db.prepare(
+    `INSERT OR IGNORE INTO poll_votes (post_id, user_id, option_id, created_at)
+     VALUES (?, ?, ?, ?)`,
+  );
+  const insertEdit = db.prepare(
+    `INSERT INTO post_edits (id, post_id, body, created_at) VALUES (?, ?, ?, ?)`,
+  );
+  const insertTopicFollow = db.prepare(
+    `INSERT OR IGNORE INTO topic_follows (user_id, tag, created_at) VALUES (?, ?, ?)`,
+  );
 
   const run = db.transaction(() => {
     // ── People ───────────────────────────────────────────────────────────────
@@ -87,6 +103,10 @@ export function seedDatabase(db: DatabaseType.Database): void {
         created_at: now - (400 - i * 9) * DAY,
       });
     });
+
+    // Seeded accounts have lived here for a while — none of them should be
+    // dropped into the new-account onboarding flow on first sign-in.
+    db.prepare(`UPDATE users SET onboarded_at = ?`).run(now);
 
     const handles = SEED_USERS.map((u) => u.handle);
     const idOf = (handle: string) => userIds.get(handle)!;
@@ -163,6 +183,53 @@ export function seedDatabase(db: DatabaseType.Database): void {
 
       const root = addPost(seed, at, null, null, heat);
 
+      if (seed.wasEdited) {
+        insertEdit.run(nextId("e_"), root.id, seed.wasEdited, at);
+        db.prepare(`UPDATE posts SET edited_at = ? WHERE id = ?`).run(
+          at + 6 * MINUTE,
+          root.id,
+        );
+      }
+
+      if (seed.pinned) {
+        db.prepare(`UPDATE users SET pinned_post_id = ? WHERE id = ?`).run(
+          root.id,
+          root.authorId,
+        );
+      }
+
+      if (seed.poll) {
+        insertPoll.run(root.id, at + seed.poll.hours * HOUR, at);
+        const optionIds = seed.poll.options.map((label, o) => {
+          const optionId = nextId("o_");
+          insertPollOption.run(optionId, root.id, o, label);
+          return optionId;
+        });
+        // Votes cluster rather than spreading evenly — a poll where every
+        // option lands on 25% looks synthetic, because it is.
+        const weights = optionIds.map(() => 0.25 + rand() * rand() * 2.2);
+        const totalWeight = weights.reduce((a, b) => a + b, 0);
+        for (const handle of handles) {
+          if (idOf(handle) === root.authorId) continue;
+          if (rand() > 0.55 + heat * 0.35) continue;
+          let target = rand() * totalWeight;
+          let chosen = 0;
+          for (let o = 0; o < weights.length; o++) {
+            target -= weights[o];
+            if (target <= 0) {
+              chosen = o;
+              break;
+            }
+          }
+          insertVote.run(
+            root.id,
+            idOf(handle),
+            optionIds[chosen],
+            at + Math.floor(rand() * Math.min(now - at, seed.poll.hours * HOUR)),
+          );
+        }
+      }
+
       (seed.replies ?? []).forEach((reply, r) => {
         // Replies land in order, between the parent and now.
         const gap = age * (0.12 + 0.2 * r + rand() * 0.12);
@@ -220,6 +287,35 @@ export function seedDatabase(db: DatabaseType.Database): void {
       const bookmarkCount = Math.round(likeCount * 0.3 * rand());
       for (const handle of shuffled.slice(0, bookmarkCount)) {
         insertBookmark.run(idOf(handle), post.id, post.at + Math.floor(rand() * HOUR));
+      }
+    }
+
+    // ── Topic follows ────────────────────────────────────────────────────────
+    // People follow the subjects they actually write about, so a seeded
+    // account's home timeline has topical pull as well as social pull.
+    const authored = db
+      .prepare(
+        `SELECT p.author_id, t.tag, COUNT(*) AS n
+           FROM post_tags t JOIN posts p ON p.id = t.post_id
+          GROUP BY p.author_id, t.tag HAVING n >= 2`,
+      )
+      .all() as { author_id: string; tag: string; n: number }[];
+    for (const row of authored) {
+      insertTopicFollow.run(row.author_id, row.tag, now - Math.floor(rand() * 90 * DAY));
+    }
+
+    // Plus a scattering of the busiest topics, so nobody's Topics tab is empty.
+    const busiest = db
+      .prepare(
+        `SELECT tag, COUNT(*) AS n FROM post_tags
+          GROUP BY tag ORDER BY n DESC LIMIT 8`,
+      )
+      .all() as { tag: string }[];
+    for (const handle of handles) {
+      for (const t of busiest) {
+        if (rand() < 0.45) {
+          insertTopicFollow.run(idOf(handle), t.tag, now - Math.floor(rand() * 60 * DAY));
+        }
       }
     }
 

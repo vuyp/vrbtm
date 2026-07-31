@@ -6,7 +6,7 @@ import { PostCard } from "./PostCard";
 import { EmptyState } from "./EmptyState";
 import { usePostStream } from "./PostStream";
 import { loadMoreBranchesAction } from "@/lib/feed-actions";
-import type { ReplyBranch } from "@/lib/queries";
+import type { ReplyBranch, ReplySort } from "@/lib/queries";
 import type { FeedPost } from "@/lib/types";
 
 /**
@@ -19,11 +19,13 @@ export function ReplyBranches({
   hasMore: initialHasMore,
   postId,
   viewerHandle,
+  sort = "relevant",
 }: {
   initial: ReplyBranch[];
   hasMore: boolean;
   postId: string;
   viewerHandle: string | null;
+  sort?: ReplySort;
 }) {
   const [branches, setBranches] = useState(initial);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -53,7 +55,7 @@ export function ReplyBranches({
     if (loading.current || !hasMore) return;
     loading.current = true;
     startTransition(async () => {
-      const next = await loadMoreBranchesAction(postId, branches.length);
+      const next = await loadMoreBranchesAction(postId, branches.length, sort);
       setBranches((current) => {
         const seen = new Set(current.map((b) => b.post.id));
         return [...current, ...next.branches.filter((b) => !seen.has(b.post.id))];
@@ -61,7 +63,7 @@ export function ReplyBranches({
       setHasMore(next.hasMore);
       loading.current = false;
     });
-  }, [hasMore, branches.length, postId]);
+  }, [hasMore, branches.length, postId, sort]);
 
   if (branches.length === 0) {
     return (

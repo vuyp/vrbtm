@@ -2,12 +2,14 @@
 
 import { currentUser } from "./auth";
 import {
+  getPostEdits,
+  getSuggestions,
   searchTags,
   searchUsers,
   suggestMentions,
   suggestTopics,
 } from "./queries";
-import type { Trend, UserCard } from "./types";
+import type { PostEdit, Trend, UserCard } from "./types";
 
 export type Suggestion = {
   /** What gets inserted, without the leading sigil. */
@@ -54,7 +56,7 @@ export async function quickSearchAction(
   const me = await currentUser();
   return {
     users: searchUsers(query, me?.id ?? "", 5),
-    tags: searchTags(query.replace(/^#/, ""), 4),
+    tags: searchTags(query.replace(/^#/, ""), 4, me?.id ?? ""),
   };
 }
 
@@ -63,4 +65,16 @@ export async function userPreviewAction(handle: string): Promise<UserCard | null
   const me = await currentUser();
   const rows = searchUsers(handle, me?.id ?? "", 8);
   return rows.find((u) => u.handle.toLowerCase() === handle.toLowerCase()) ?? null;
+}
+
+/** Previous wordings of a post, fetched only when someone asks to see them. */
+export async function postHistoryAction(postId: string): Promise<PostEdit[]> {
+  return getPostEdits(postId);
+}
+
+/** More people to follow, for the onboarding picker's "show me others". */
+export async function moreSuggestionsAction(limit = 12): Promise<UserCard[]> {
+  const me = await currentUser();
+  if (!me) return [];
+  return getSuggestions(me.id, limit);
 }

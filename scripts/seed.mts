@@ -41,7 +41,10 @@ const counts = db
     `SELECT (SELECT COUNT(*) FROM users)         AS users,
             (SELECT COUNT(*) FROM posts)         AS posts,
             (SELECT COUNT(*) FROM follows)       AS follows,
+            (SELECT COUNT(*) FROM topic_follows) AS "topic follows",
             (SELECT COUNT(*) FROM likes)         AS likes,
+            (SELECT COUNT(*) FROM polls)         AS polls,
+            (SELECT COUNT(*) FROM poll_votes)    AS votes,
             (SELECT COUNT(*) FROM notifications) AS notifications`,
   )
   .get() as Record<string, number>;

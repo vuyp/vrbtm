@@ -218,6 +218,118 @@ export const TrendIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const PollIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.6 19.4V10M12 19.4V4.6M19.4 19.4v-6" />
+  </Icon>
+);
+
+export const PencilIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M15.9 4.6a2.1 2.1 0 0 1 3 3L9.2 17.3l-4 1 1-4z" />
+    <path d="M14.2 6.3l3 3" />
+  </Icon>
+);
+
+export const MuteIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M11 5.2 6.8 8.8H4a1 1 0 0 0-1 1v4.4a1 1 0 0 0 1 1h2.8L11 18.8z" />
+    <path d="m15.4 9.6 5 4.8M20.4 9.6l-5 4.8" />
+  </Icon>
+);
+
+export const BlockIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.6" />
+    <path d="m5.9 5.9 12.2 12.2" />
+  </Icon>
+);
+
+export const ClockIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.6" />
+    <path d="M12 7.2V12l3.2 2" />
+  </Icon>
+);
+
+export const PlusIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 5.4v13.2M5.4 12h13.2" />
+  </Icon>
+);
+
+export const GlobeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="8.6" />
+    <path d="M3.6 12h16.8" />
+    <path d="M12 3.4a13 13 0 0 1 0 17.2 13 13 0 0 1 0-17.2Z" />
+  </Icon>
+);
+
+export const AtIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="12" cy="12" r="3.6" />
+    <path d="M15.6 8.4v4.8a2.7 2.7 0 0 0 5.4 0V12a9 9 0 1 0-3.6 7.2" />
+  </Icon>
+);
+
+export const HashIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M9.4 4.2 7.6 19.8M16.4 4.2l-1.8 15.6M4.6 9h15M3.9 15h15" />
+  </Icon>
+);
+
+export const ChevronDownIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="m6.4 9.6 5.6 5.2 5.6-5.2" />
+  </Icon>
+);
+
+export const SlidersIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.6 7.6h6.2M15.2 7.6h4.2M4.6 16.4h4.2M13.6 16.4h5.8" />
+    <circle cx="13" cy="7.6" r="2.2" />
+    <circle cx="11.4" cy="16.4" r="2.2" />
+  </Icon>
+);
+
+export const TypeIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M4.6 7V5.2h14.8V7M12 5.4v13.4M9 18.8h6" />
+  </Icon>
+);
+
+export const HistoryIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M3.8 12a8.2 8.2 0 1 0 2.5-5.9" />
+    <path d="M3.6 4.6v4h4" />
+    <path d="M12 7.8V12l3 1.8" />
+  </Icon>
+);
+
+export const ThreadIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle cx="6.4" cy="6" r="2.2" />
+    <circle cx="6.4" cy="18" r="2.2" />
+    <path d="M6.4 8.2v7.6" />
+    <path d="M10.4 6h9.2M10.4 12h7M10.4 18h9.2" />
+  </Icon>
+);
+
+export const ShieldIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 3.4 5 6v5.6c0 4 2.9 7.6 7 9 4.1-1.4 7-5 7-9V6z" />
+    <path d="m9 12 2.2 2.2L15.4 10" />
+  </Icon>
+);
+
+export const ArrowUpIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <path d="M12 19V5.4" />
+    <path d="m5.4 11.6 6.6-6.2 6.6 6.2" />
+  </Icon>
+);
+
 /** The verification mark — a serif-flavoured seal rather than a plain tick. */
 export function VerifiedBadge({ size = 15, className = "" }: { size?: number; className?: string }) {
   return (

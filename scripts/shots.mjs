@@ -16,12 +16,16 @@ const PAGES = [
   ["login", "/login"],
   ["signup", "/signup"],
   ["home", "/home"],
+  ["home-topics", "/home?tab=topics"],
   ["explore", "/explore"],
+  ["topic", "/tag/typography"],
   ["profile", "/mira_okonkwo"],
   ["notifications", "/notifications"],
   ["bookmarks", "/bookmarks"],
   ["search", "/search?q=typography"],
   ["settings", "/settings"],
+  ["settings-reading", "/settings?tab=reading"],
+  ["settings-privacy", "/settings?tab=privacy"],
   ["about", "/about"],
 ];
 

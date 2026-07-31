@@ -3,13 +3,25 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PostCard } from "./PostCard";
+import { PostSkeleton } from "./Skeleton";
 import { countNewPostsAction, loadMoreAction, type FeedSource } from "@/lib/feed-actions";
+import {
+  toggleBookmarkAction,
+  toggleLikeAction,
+  toggleRepostAction,
+} from "@/lib/actions";
 import type { FeedPost } from "@/lib/types";
 import { EmptyState } from "./EmptyState";
 import { belongsInFeed, usePostStream } from "./PostStream";
+import { useComposer } from "./ComposerProvider";
+import { useToast } from "./Toast";
 import { formatCount } from "@/lib/format";
+import { ArrowUpIcon } from "./Icons";
 
 const POLL_MS = 45_000;
+
+/** Where the reader had got to in each feed, so a back-navigation lands there. */
+const scrollMemory = new Map<string, number>();
 
 export function Feed({
   initial,
@@ -44,6 +56,8 @@ export function Feed({
   const loadedAt = useRef(Date.now());
   const router = useRouter();
   const stream = usePostStream();
+  const composer = useComposer();
+  const { toast } = useToast();
 
   // A fresh server render (new tab, new query, revalidation) replaces the list.
   useEffect(() => {
@@ -51,6 +65,27 @@ export function Feed({
     setHasMore(initialHasMore);
     setSelected(-1);
   }, [initial, initialHasMore]);
+
+  /*
+   * Reading position.
+   *
+   * Opening a post and coming back should return you to the row you left, not
+   * to the top of a feed you have already read. The browser can't restore it
+   * for us because the list is rebuilt client-side and is usually shorter on
+   * the way back than it was on the way out.
+   */
+  useEffect(() => {
+    const remembered = scrollMemory.get(source);
+    if (remembered && remembered > 200) {
+      requestAnimationFrame(() => window.scrollTo({ top: remembered }));
+    }
+    const remember = () => scrollMemory.set(source, window.scrollY);
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => {
+      remember();
+      window.removeEventListener("scroll", remember);
+    };
+  }, [source]);
 
   // ── Posts the viewer just wrote appear immediately ───────────────────────
   useEffect(() => {
@@ -118,21 +153,28 @@ export function Feed({
     return () => observer.disconnect();
   }, [hasMore, loadMore]);
 
-  // ── j / k navigation ─────────────────────────────────────────────────────
+  /*
+   * Keyboard.
+   *
+   * j/k move, Enter opens — and once a row is selected the same letters that
+   * label the buttons act on it, so a whole reading session can happen without
+   * the pointer. Every mutation goes through the same server action the button
+   * does; nothing here is a second implementation of liking.
+   */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const el = e.target as HTMLElement | null;
       if (
         el &&
-        (el.tagName === "INPUT" ||
-          el.tagName === "TEXTAREA" ||
-          el.isContentEditable)
+        (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable)
       ) {
         return;
       }
       // Don't fight a dialog for the keyboard.
       if (document.querySelector('[role="dialog"]')) return;
+
+      const post = selected >= 0 ? posts[selected] : null;
 
       if (e.key === "j" || e.key === "k") {
         e.preventDefault();
@@ -146,18 +188,59 @@ export function Feed({
             ?.scrollIntoView({ block: "center", behavior: "smooth" });
           return next;
         });
-      } else if (e.key === "Enter" && selected >= 0) {
-        const post = posts[selected];
-        if (post) {
+        return;
+      }
+
+      if (!post) return;
+
+      switch (e.key) {
+        case "Enter":
           e.preventDefault();
           router.push(`/${post.author.handle}/status/${post.id}`);
-        }
+          return;
+        case "l":
+          e.preventDefault();
+          if (!viewerHandle) return;
+          setPosts((current) =>
+            current.map((p) =>
+              p.id === post.id
+                ? {
+                    ...p,
+                    liked: !p.liked,
+                    like_count: Math.max(0, p.like_count + (p.liked ? -1 : 1)),
+                  }
+                : p,
+            ),
+          );
+          toggleLikeAction(post.id).then(() => router.refresh());
+          return;
+        case "r":
+          e.preventDefault();
+          if (!viewerHandle) return;
+          composer.open({ replyTo: { id: post.id, handle: post.author.handle } });
+          return;
+        case "b":
+          e.preventDefault();
+          if (!viewerHandle) return;
+          toggleBookmarkAction(post.id).then((r) => {
+            toast(r.active ? "Saved to your bookmarks." : "Removed from bookmarks.");
+            router.refresh();
+          });
+          return;
+        case "s":
+          e.preventDefault();
+          if (!viewerHandle) return;
+          toggleRepostAction(post.id).then((r) => {
+            toast(r.active ? "Reposted to your timeline." : "Repost removed.");
+            router.refresh();
+          });
+          return;
       }
     };
 
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [posts, selected, router]);
+  }, [posts, selected, router, viewerHandle, composer, toast]);
 
   if (posts.length === 0) {
     return empty ? (
@@ -172,9 +255,10 @@ export function Feed({
           <button
             type="button"
             onClick={showNewPosts}
-            className="animate-drop pointer-events-auto -mt-1 mb-2 rounded-full bg-accent px-4 py-2 text-caption font-semibold text-on-accent shadow-pop transition hover:brightness-110 active:scale-[.97]"
+            className="animate-drop pointer-events-auto -mt-1 mb-2 inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-caption font-semibold text-on-accent shadow-pop transition hover:brightness-110 active:scale-[.97]"
           >
-            ↑ {formatCount(newCount)} new {newCount === 1 ? "post" : "posts"}
+            <ArrowUpIcon size={14} />
+            {formatCount(newCount)} new {newCount === 1 ? "post" : "posts"}
           </button>
         </div>
       ) : null}
@@ -211,6 +295,14 @@ export function Feed({
           </li>
         ))}
       </ol>
+
+      {/* Paging shows the shape of what's coming rather than a bare spinner. */}
+      {pending && hasMore ? (
+        <div aria-hidden>
+          <PostSkeleton />
+          <PostSkeleton />
+        </div>
+      ) : null}
 
       <div ref={sentinel} className="py-8 text-center">
         {hasMore ? (

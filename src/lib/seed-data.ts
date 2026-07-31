@@ -201,12 +201,55 @@ export type SeedPost = {
   quotedBy?: { by: string; body: string };
   /** Rough engagement weight, 0–1. Drives likes, reposts and bookmarks. */
   heat?: number;
+  /** Attaches a poll. `hours` is how long it runs from the moment it was posted. */
+  poll?: { options: string[]; hours: number };
+  /** Pins the post to the author's profile. */
+  pinned?: boolean;
+  /** A previous wording, so the edit history has something honest in it. */
+  wasEdited?: string;
 };
 
 export const SEED_POSTS: SeedPost[] = [
   {
     by: "mira_okonkwo",
+    heat: 0.81,
+    body: "Settle something for me. When a body of text has to work at 14px on a bad screen, which knob do you reach for first? #typography",
+    poll: { options: ["Line height", "Letter spacing", "A different typeface", "Larger size"], hours: 36 },
+    replies: [
+      {
+        by: "clara_wu",
+        body: "Line height, every time. Nobody has ever complained that a paragraph breathed too much.",
+      },
+      {
+        by: "quietcode",
+        body: "Size, and then I lose the argument with whoever owns the layout.",
+      },
+    ],
+  },
+  {
+    by: "tomas_bley",
+    heat: 0.74,
+    body: "A city has one afternoon of budget left and one street to spend it on. Where does it go? #cities",
+    poll: { options: ["Wider pavement", "Shade trees", "A bench every 60m", "Slower traffic"], hours: 20 },
+    replies: [
+      {
+        by: "saraswati",
+        body: "Trees. They are the only one of these that gets better every year instead of worse.",
+      },
+    ],
+  },
+  {
+    by: "quietcode",
+    heat: 0.69,
+    body: "Poll, and I will take the result seriously: what actually makes an error message good? #craft",
+    poll: { options: ["It says what broke", "It says what to do next", "It shows the input", "It is short"], hours: 8 },
+  },
+  {
+    by: "mira_okonkwo",
     heat: 0.95,
+    pinned: true,
+    wasEdited:
+      "Kerning is not decoration. It is the difference between a word you read and a word you decode. Every millisecond you save a reader is a millisecond they don't spend on the letters. #typography",
     body: "Kerning is not decoration. It is the difference between a word you read and a word you decode. Every millisecond you save a reader is a millisecond they spend on the argument instead of the letters. #typography",
     replies: [
       {

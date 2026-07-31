@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
@@ -9,6 +10,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { useComposer } from "./ComposerProvider";
 import { useShortcutsHelp } from "./Shortcuts";
 import { logOutAction } from "@/lib/actions";
+import { draftKey, hasDraft } from "@/lib/drafts";
 import type { User } from "@/lib/types";
 import {
   BellIcon,
@@ -19,7 +21,9 @@ import {
   KeyboardIcon,
   LogoutIcon,
   MoreIcon,
+  SearchIcon,
   SettingsIcon,
+  SlidersIcon,
   UserIcon,
 } from "./Icons";
 
@@ -51,17 +55,33 @@ export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function Sidebar({
-  viewer,
-  unread,
-}: {
-  viewer: User | null;
-  unread: number;
-}) {
+/**
+ * A dot on the compose button when unposted text is waiting.
+ *
+ * The draft is in localStorage, which the server can't see, so this reads it
+ * after mount — and only ever adds a dot, never moves anything, so there is no
+ * layout shift when it appears.
+ */
+function useDraftWaiting(): boolean {
+  const [waiting, setWaiting] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const check = () => setWaiting(hasDraft(draftKey({})));
+    check();
+    window.addEventListener("focus", check);
+    return () => window.removeEventListener("focus", check);
+  }, [pathname]);
+
+  return waiting;
+}
+
+export function Sidebar({ viewer, unread }: { viewer: User | null; unread: number }) {
   const pathname = usePathname();
   const composer = useComposer();
   const help = useShortcutsHelp();
   const items = navItems(viewer, unread);
+  const draftWaiting = useDraftWaiting();
 
   return (
     <div className="flex h-dvh flex-col gap-1 py-3 xl:pr-4">
@@ -102,16 +122,37 @@ export function Sidebar({
             </Link>
           );
         })}
+
+        {/* Search lives in the rail on wide screens; here it's the palette. */}
+        <button
+          type="button"
+          onClick={help.openPalette}
+          className="group flex items-center gap-3.5 rounded-full px-3 py-2.5 text-lede text-muted transition-colors hover:bg-surface-2 hover:text-ink xl:pr-6"
+        >
+          <span className="grid size-7 shrink-0 place-items-center">
+            <SearchIcon size={24} />
+          </span>
+          <span className="hidden xl:inline">Search</span>
+          <kbd className="ml-auto hidden rounded border border-line bg-surface-2 px-1.5 py-0.5 text-micro text-faint xl:block">
+            ⌘K
+          </kbd>
+        </button>
       </nav>
 
       {viewer ? (
         <button
           type="button"
           onClick={() => composer.open()}
-          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-body font-semibold text-on-accent transition hover:brightness-110 active:scale-[.98] xl:w-full"
+          className="relative mt-4 flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-body font-semibold text-on-accent transition hover:brightness-110 active:scale-[.98] xl:w-full"
         >
           <FeatherIcon size={20} className="xl:hidden" />
           <span className="hidden xl:inline">Post</span>
+          {draftWaiting ? (
+            <span
+              title="You have an unfinished draft"
+              className="absolute top-2 right-2.5 size-2 rounded-full bg-on-accent/80 ring-2 ring-accent"
+            />
+          ) : null}
         </button>
       ) : (
         <Link
@@ -154,6 +195,15 @@ export function Sidebar({
                   <ThemeToggle />
                 </div>
                 <div className="my-1 h-px bg-line" />
+                <MenuItem
+                  icon={<SlidersIcon />}
+                  onClick={() => {
+                    close();
+                    window.location.href = "/settings?tab=reading";
+                  }}
+                >
+                  Reading settings
+                </MenuItem>
                 <MenuItem
                   icon={<KeyboardIcon />}
                   onClick={() => {

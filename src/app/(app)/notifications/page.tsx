@@ -2,12 +2,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/auth";
-import { getNotifications, getUnreadCount } from "@/lib/queries";
+import {
+  getNotifications,
+  getUnreadCount,
+  type NotificationFilter,
+} from "@/lib/queries";
 import { PageHeader, Tabs } from "@/components/PageHeader";
 import { Avatar } from "@/components/Avatar";
 import { EmptyState } from "@/components/EmptyState";
 import { RelativeTime } from "@/components/RelativeTime";
 import { MarkNotificationsRead } from "@/components/MarkNotificationsRead";
+import { ClearNotifications } from "@/components/ClearNotifications";
 import { excerpt } from "@/lib/text";
 import type { Notification, NotificationType } from "@/lib/types";
 import {
@@ -16,6 +21,7 @@ import {
   ReplyIcon,
   RepostIcon,
   UserIcon,
+  AtIcon,
   VerifiedBadge,
 } from "@/components/Icons";
 
@@ -31,8 +37,15 @@ const MARKS: Record<
   reply: { icon: <ReplyIcon size={17} />, tone: "text-accent", verb: "replied to you" },
   quote: { icon: <QuoteIcon size={17} />, tone: "text-accent", verb: "quoted your post" },
   follow: { icon: <UserIcon size={17} />, tone: "text-sky", verb: "followed you" },
-  mention: { icon: <ReplyIcon size={17} />, tone: "text-accent", verb: "mentioned you" },
+  mention: { icon: <AtIcon size={17} />, tone: "text-accent", verb: "mentioned you" },
 };
+
+const FILTERS: { key: NotificationFilter; label: string }[] = [
+  { key: "all", label: "All" },
+  { key: "mentions", label: "Conversations" },
+  { key: "reactions", label: "Reactions" },
+  { key: "follows", label: "Follows" },
+];
 
 /** "Mira", "Mira and Dev", "Mira, Dev and 12 others". */
 function describeActors(n: Notification) {
@@ -44,7 +57,12 @@ function describeActors(n: Notification) {
         {first.name}
         {first.verified ? <VerifiedBadge size={13} className="text-accent" /> : null}
       </span>
-      {second && others <= 0 ? <> and <span className="font-semibold">{second.name}</span></> : null}
+      {second && others <= 0 ? (
+        <>
+          {" "}
+          and <span className="font-semibold">{second.name}</span>
+        </>
+      ) : null}
       {second && others > 0 ? (
         <>
           , <span className="font-semibold">{second.name}</span> and {others}{" "}
@@ -102,6 +120,25 @@ function Row({ n }: { n: Notification }) {
   );
 }
 
+const BLANK: Record<NotificationFilter, { title: string; body: string }> = {
+  all: {
+    title: "Nothing yet",
+    body: "Likes, reposts, replies and new followers all show up here.",
+  },
+  mentions: {
+    title: "No conversations yet",
+    body: "When someone replies to you, quotes you or says your name, it lands here.",
+  },
+  reactions: {
+    title: "No reactions yet",
+    body: "Likes and reposts of your writing collect here.",
+  },
+  follows: {
+    title: "No new followers yet",
+    body: "Post something worth following and this fills up.",
+  },
+};
+
 export default async function NotificationsPage({
   searchParams,
 }: {
@@ -110,13 +147,11 @@ export default async function NotificationsPage({
   const viewer = await currentUser();
   if (!viewer) redirect("/login?next=/notifications");
 
-  const { tab = "all" } = await searchParams;
-  const all = getNotifications(viewer.id);
+  const { tab } = await searchParams;
+  const filter = (FILTERS.find((f) => f.key === tab)?.key ?? "all") as NotificationFilter;
+  const list = getNotifications(viewer.id, 60, filter);
   const unread = getUnreadCount(viewer.id);
-  const list =
-    tab === "mentions"
-      ? all.filter((n) => n.type === "mention" || n.type === "reply" || n.type === "quote")
-      : all;
+  const blank = BLANK[filter];
 
   return (
     <>
@@ -125,26 +160,19 @@ export default async function NotificationsPage({
       <PageHeader
         title="Notifications"
         subtitle={unread > 0 ? `${unread} new` : undefined}
+        right={list.length > 0 ? <ClearNotifications /> : undefined}
       >
         <Tabs
-          current={`/notifications?tab=${tab === "mentions" ? "mentions" : "all"}`}
-          items={[
-            { href: "/notifications?tab=all", label: "All" },
-            { href: "/notifications?tab=mentions", label: "Mentions" },
-          ]}
+          current={`/notifications?tab=${filter}`}
+          items={FILTERS.map((f) => ({
+            href: `/notifications?tab=${f.key}`,
+            label: f.label,
+          }))}
         />
       </PageHeader>
 
       {list.length === 0 ? (
-        <EmptyState
-          glyph="!"
-          title={tab === "mentions" ? "No mentions yet" : "Nothing yet"}
-          body={
-            tab === "mentions"
-              ? "When someone replies to you or quotes you, it lands here."
-              : "Likes, reposts, replies and new followers all show up here."
-          }
-        />
+        <EmptyState glyph="!" title={blank.title} body={blank.body} />
       ) : (
         <ol>
           {list.map((n) => (

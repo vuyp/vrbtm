@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { SearchBox } from "./SearchBox";
 import { UserRow } from "./UserRow";
+import { Sparkline } from "./Sparkline";
+import { TopicFollowButton } from "./TopicFollowButton";
 import { formatCount } from "@/lib/format";
 import type { Trend, UserCard } from "@/lib/types";
-import { SparkIcon, TrendIcon } from "./Icons";
+import { HashIcon, SparkIcon, TrendIcon } from "./Icons";
 
 function Panel({
   title,
@@ -38,11 +40,13 @@ function Panel({
 export function RightRail({
   trends,
   suggestions,
+  topics = [],
   signedIn,
   query,
 }: {
   trends: Trend[];
   suggestions: UserCard[];
+  topics?: Trend[];
   signedIn: boolean;
   query?: string;
 }) {
@@ -52,6 +56,27 @@ export function RightRail({
         <SearchBox initial={query} />
       </div>
 
+      {topics.length > 0 ? (
+        <Panel
+          title="Your topics"
+          icon={<HashIcon size={17} />}
+          action={{ href: "/home?tab=topics", label: "Open your topics feed" }}
+        >
+          <ul className="flex flex-wrap gap-1.5 px-4 pb-3">
+            {topics.map((t) => (
+              <li key={t.tag}>
+                <Link
+                  href={`/tag/${encodeURIComponent(t.tag)}`}
+                  className="inline-block rounded-full border border-line px-2.5 py-1 text-meta font-medium text-muted transition-colors hover:border-accent-line hover:text-accent"
+                >
+                  #{t.tag}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      ) : null}
+
       {trends.length > 0 ? (
         <Panel
           title="Trending topics"
@@ -60,24 +85,47 @@ export function RightRail({
         >
           <ol>
             {trends.map((t, i) => (
-              <li key={t.tag}>
-                <Link
-                  href={`/tag/${encodeURIComponent(t.tag)}`}
-                  className="flex items-baseline gap-3 px-4 py-2 transition-colors hover:bg-surface-2"
-                >
-                  <span className="tabular w-4 shrink-0 text-meta text-faint">
-                    {i + 1}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-ui font-semibold">
-                      #{t.tag}
+              <li key={t.tag} className="group/trend">
+                <div className="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-surface-2">
+                  <Link
+                    href={`/tag/${encodeURIComponent(t.tag)}`}
+                    className="flex min-w-0 flex-1 items-baseline gap-3"
+                  >
+                    <span className="tabular w-4 shrink-0 text-meta text-faint">
+                      {i + 1}
                     </span>
-                    <span className="text-meta text-muted">
-                      {formatCount(t.posts)} {t.posts === 1 ? "post" : "posts"} ·{" "}
-                      {formatCount(t.authors)} {t.authors === 1 ? "voice" : "voices"}
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-ui font-semibold">
+                        #{t.tag}
+                      </span>
+                      <span className="text-meta text-muted">
+                        {formatCount(t.posts)} {t.posts === 1 ? "post" : "posts"} ·{" "}
+                        {formatCount(t.authors)} {t.authors === 1 ? "voice" : "voices"}
+                      </span>
                     </span>
-                  </span>
-                </Link>
+                  </Link>
+                  {/*
+                    The sparkline gives way to the follow control on hover. They
+                    share a slot, so a row never changes width under the cursor.
+                  */}
+                  {signedIn ? (
+                    <>
+                      <span className="group-hover/trend:hidden">
+                        <Sparkline values={t.spark ?? []} width={48} height={20} />
+                      </span>
+                      <span className="hidden group-hover/trend:block">
+                        <TopicFollowButton
+                          tag={t.tag}
+                          following={!!t.followed}
+                          signedIn
+                          size="sm"
+                        />
+                      </span>
+                    </>
+                  ) : (
+                    <Sparkline values={t.spark ?? []} width={48} height={20} />
+                  )}
+                </div>
               </li>
             ))}
           </ol>
@@ -106,6 +154,9 @@ export function RightRail({
           </Link>
           <Link href="/about#principles" className="hover:text-muted hover:underline">
             Principles
+          </Link>
+          <Link href="/settings?tab=reading" className="hover:text-muted hover:underline">
+            Reading
           </Link>
         </nav>
         <p className="mt-2">

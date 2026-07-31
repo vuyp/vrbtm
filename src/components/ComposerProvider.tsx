@@ -15,6 +15,7 @@ import type { QuotedPost, User } from "@/lib/types";
 type Target = {
   replyTo?: { id: string; handle: string } | null;
   quote?: QuotedPost | null;
+  editing?: { id: string; body: string } | null;
 };
 
 type ComposerApi = {
@@ -25,6 +26,13 @@ type ComposerApi = {
 const ComposerContext = createContext<ComposerApi>({ open: () => {}, viewer: null });
 
 export const useComposer = () => useContext(ComposerContext);
+
+function titleFor(target: Target | null): string {
+  if (target?.editing) return "Edit post";
+  if (target?.replyTo) return "Reply";
+  if (target?.quote) return "Quote this post";
+  return "New post";
+}
 
 /**
  * Hosts the one composer modal for the whole app, so a reply button anywhere —
@@ -59,17 +67,25 @@ export function ComposerProvider({
         <Modal
           open={target !== null}
           onClose={() => setTarget(null)}
-          title={
-            target?.replyTo ? "Reply" : target?.quote ? "Quote this post" : "New post"
-          }
+          title={titleFor(target)}
         >
           <div className="px-4 py-4">
             <Composer
+              /*
+               * A fresh composer per target. Without the key, a reply box could
+               * open still holding the text of the post you were quoting a
+               * moment earlier — same component, different conversation.
+               */
+              key={
+                target?.editing?.id ?? target?.replyTo?.id ?? target?.quote?.id ?? "new"
+              }
               viewer={viewer}
               autoFocus
               replyTo={target?.replyTo ?? null}
               quote={target?.quote ?? null}
+              editing={target?.editing ?? null}
               onPosted={() => setTarget(null)}
+              onDone={() => setTarget(null)}
             />
           </div>
         </Modal>

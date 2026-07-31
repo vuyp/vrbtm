@@ -12,7 +12,8 @@ const COOKIE = "verbatim_session";
 const SESSION_TTL = 1000 * 60 * 60 * 24 * 30; // 30 days
 
 const USER_COLUMNS = `id, handle, name, bio, location, website, pronouns,
-  verified, post_count, follower_count, following_count, created_at`;
+  verified, post_count, follower_count, following_count, pinned_post_id,
+  onboarded_at, created_at`;
 
 export { hashPassword, verifyPassword };
 
@@ -55,7 +56,7 @@ export const currentUser = cache(async (): Promise<User | null> => {
     .prepare(
       `SELECT u.id, u.handle, u.name, u.bio, u.location, u.website, u.pronouns,
               u.verified, u.post_count, u.follower_count, u.following_count,
-              u.created_at, s.expires_at
+              u.pinned_post_id, u.onboarded_at, u.created_at, s.expires_at
          FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.id = ?`,
     )

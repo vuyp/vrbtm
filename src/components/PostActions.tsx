@@ -44,6 +44,7 @@ function ActionButton({
   tone,
   active = false,
   pulse = false,
+  disabled = false,
   onClick,
 }: {
   icon: React.ReactNode;
@@ -52,6 +53,7 @@ function ActionButton({
   tone: Tone;
   active?: boolean;
   pulse?: boolean;
+  disabled?: boolean;
   onClick: () => void;
 }) {
   return (
@@ -60,22 +62,34 @@ function ActionButton({
       aria-label={label}
       aria-pressed={active}
       title={label}
+      disabled={disabled}
       onClick={(e) => {
         e.stopPropagation();
         e.preventDefault();
         onClick();
       }}
-      className={`group -ml-1.5 flex items-center gap-0.5 rounded-full text-muted transition-colors ${
+      className={`group -ml-1.5 flex items-center gap-0.5 rounded-full text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
         active ? ACTIVE[tone] : ""
-      } ${TONES[tone].text}`}
+      } ${disabled ? "" : TONES[tone].text}`}
     >
       <span
-        className={`relative grid size-8 place-items-center rounded-full transition-colors ${TONES[tone].bg}`}
+        className={`relative grid size-8 place-items-center rounded-full transition-colors ${
+          disabled ? "" : TONES[tone].bg
+        }`}
       >
         <span className={pulse ? "animate-pop block" : "block"}>{icon}</span>
+        {/* A like leaves a ring behind it — one frame of feedback, then gone. */}
+        {pulse ? (
+          <span
+            aria-hidden
+            className="absolute inset-0 rounded-full border-2 border-rose"
+            style={{ animation: "ring-out .5s ease-out forwards" }}
+          />
+        ) : null}
       </span>
       {count !== undefined ? (
         <span
+          data-action-count
           className={`tabular min-w-[1ch] text-meta transition-colors ${
             count === 0 ? "opacity-0" : "opacity-100"
           }`}
@@ -135,7 +149,7 @@ export function PostActions({
     setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
     if (next) {
       setPulse(true);
-      setTimeout(() => setPulse(false), 400);
+      setTimeout(() => setPulse(false), 500);
     }
     startTransition(async () => {
       const r = await toggleLikeAction(post.id);
@@ -164,7 +178,9 @@ export function PostActions({
     startTransition(async () => {
       const r = await toggleBookmarkAction(post.id);
       setSaved(r.active);
-      toast(r.active ? "Saved to your bookmarks." : "Removed from bookmarks.");
+      toast(r.active ? "Saved to your bookmarks." : "Removed from bookmarks.", {
+        action: r.active ? { label: "View", href: "/bookmarks" } : undefined,
+      });
       router.refresh();
     });
   }
@@ -179,13 +195,24 @@ export function PostActions({
     }
   }
 
+  // A closed door should say so rather than fail silently on the way to the
+  // server, so the reply button explains itself when the policy excludes you.
+  const replyBlocked = signedIn && !post.can_reply;
+
   return (
     <div className={`flex max-w-[26rem] items-center justify-between ${className}`}>
       <ActionButton
         icon={<ReplyIcon size={18} />}
         count={post.reply_count}
-        label="Reply"
+        label={
+          replyBlocked
+            ? post.reply_policy === "followed"
+              ? "Only people the author follows can reply"
+              : "Only people mentioned can reply"
+            : "Reply"
+        }
         tone="accent"
+        disabled={replyBlocked}
         onClick={() => {
           if (!guard()) return;
           composer.open({ replyTo: { id: post.id, handle: post.author.handle } });
