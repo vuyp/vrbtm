@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
  * trends-and-suggestions rail beside them says everything twice. The rail is
  * still rendered on the server; this only decides whether it belongs here.
  */
-const WITHOUT_RAIL = ["/explore", "/search"];
+const WITHOUT_RAIL = ["/explore", "/search", "/welcome", "/settings"];
 
 export function RailSlot({ children }: { children: ReactNode }) {
   const pathname = usePathname();

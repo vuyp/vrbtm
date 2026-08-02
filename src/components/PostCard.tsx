@@ -1,27 +1,52 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Avatar } from "./Avatar";
 import { RichText } from "./RichText";
 import { RelativeTime } from "./RelativeTime";
 import { PostActions } from "./PostActions";
+import { PollCard } from "./PollCard";
+import { EditHistory } from "./EditHistory";
 import { Menu, MenuItem } from "./Menu";
 import { useToast } from "./Toast";
-import { deletePostAction } from "@/lib/actions";
+import { useComposer } from "./ComposerProvider";
+import {
+  deletePostAction,
+  togglePinAction,
+  toggleBlockAction,
+  toggleMuteAction,
+} from "@/lib/actions";
 import { formatCount, formatExact } from "@/lib/format";
+import { EDIT_WINDOW_MS } from "@/lib/validation";
 import type { FeedPost } from "@/lib/types";
-import { LinkIcon, MoreIcon, RepostIcon, TrashIcon, VerifiedBadge } from "./Icons";
+import {
+  AtIcon,
+  BlockIcon,
+  HistoryIcon,
+  LinkIcon,
+  MoreIcon,
+  MuteIcon,
+  PencilIcon,
+  PinIcon,
+  RepostIcon,
+  TrashIcon,
+  UsersIcon,
+  VerifiedBadge,
+} from "./Icons";
 import { UserHoverCard } from "./UserHoverCard";
 
 function AuthorLine({
   post,
   stacked = false,
   signedIn = false,
+  onShowHistory,
 }: {
   post: FeedPost;
   stacked?: boolean;
   signedIn?: boolean;
+  onShowHistory?: () => void;
 }) {
   const name = (
     <UserHoverCard handle={post.author.handle} signedIn={signedIn} className="min-w-0">
@@ -73,6 +98,19 @@ function AuthorLine({
       >
         <RelativeTime ts={post.created_at} />
       </Link>
+      {post.edited_at && onShowHistory ? (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onShowHistory();
+          }}
+          title="This post was edited — see what changed"
+          className="shrink-0 text-meta text-faint transition-colors hover:text-accent hover:underline"
+        >
+          edited
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -103,6 +141,21 @@ function QuotedCard({ post }: { post: FeedPost }) {
   );
 }
 
+/** The badge that explains why a post's replies are limited. */
+function ReplyPolicyNote({ post }: { post: FeedPost }) {
+  if (post.reply_policy === "everyone") return null;
+  const [icon, text] =
+    post.reply_policy === "followed"
+      ? [<UsersIcon key="u" size={14} />, "People the author follows can reply"]
+      : [<AtIcon key="a" size={14} />, "Only people mentioned can reply"];
+  return (
+    <p className="mt-2.5 flex items-center gap-1.5 rounded-full bg-surface-2 px-3 py-1.5 text-meta text-muted">
+      <span className="text-faint">{icon}</span>
+      {text}
+    </p>
+  );
+}
+
 export type PostCardProps = {
   post: FeedPost;
   viewerHandle: string | null;
@@ -128,14 +181,21 @@ export function PostCard({
 }: PostCardProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const composer = useComposer();
+  const [historyOpen, setHistoryOpen] = useState(false);
   const href = `/${post.author.handle}/status/${post.id}`;
   const isAuthor = viewerHandle === post.author.handle;
   const focus = variant === "focus";
+  const editable = isAuthor && Date.now() - post.created_at < EDIT_WINDOW_MS;
+  // "Pinned" is a fact about a profile, not about a post — the label belongs
+  // where the pinning happened, so only an explicitly pinned row wears it.
+  const pinned = !!post.pinned;
+  const isPinned = post.author.pinned_post_id === post.id;
 
   function openPost(e: React.MouseEvent) {
     if (focus) return;
     const target = e.target as HTMLElement;
-    if (target.closest("a,button,[role='menu']")) return;
+    if (target.closest("a,button,[role='menu'],input,select,textarea")) return;
     if (window.getSelection()?.toString()) return;
     router.push(href);
   }
@@ -178,29 +238,124 @@ export function PostCard({
           >
             Copy link to post
           </MenuItem>
-          {isAuthor ? (
+
+          {post.edited_at ? (
             <MenuItem
-              icon={<TrashIcon />}
-              tone="danger"
-              onClick={async () => {
+              icon={<HistoryIcon />}
+              onClick={() => {
                 close();
-                await deletePostAction(post.id);
-                toast("Post deleted.");
-                router.refresh();
+                setHistoryOpen(true);
               }}
             >
-              Delete post
+              See edit history
             </MenuItem>
+          ) : null}
+
+          {isAuthor ? (
+            <>
+              <div className="my-1 h-px bg-line" />
+              {editable ? (
+                <MenuItem
+                  icon={<PencilIcon />}
+                  onClick={() => {
+                    close();
+                    composer.open({ editing: { id: post.id, body: post.body } });
+                  }}
+                >
+                  Edit post
+                </MenuItem>
+              ) : null}
+              {post.reply_to_id === null ? (
+                <MenuItem
+                  icon={<PinIcon />}
+                  onClick={async () => {
+                    close();
+                    const r = await togglePinAction(post.id);
+                    toast(
+                      r.active
+                        ? "Pinned to the top of your profile."
+                        : "Unpinned from your profile.",
+                    );
+                    router.refresh();
+                  }}
+                >
+                  {isPinned ? "Unpin from profile" : "Pin to your profile"}
+                </MenuItem>
+              ) : null}
+              <MenuItem
+                icon={<TrashIcon />}
+                tone="danger"
+                onClick={async () => {
+                  close();
+                  await deletePostAction(post.id);
+                  toast("Post deleted.");
+                  router.refresh();
+                }}
+              >
+                Delete post
+              </MenuItem>
+            </>
+          ) : viewerHandle ? (
+            <>
+              <div className="my-1 h-px bg-line" />
+              <MenuItem
+                icon={<MuteIcon />}
+                onClick={async () => {
+                  close();
+                  const r = await toggleMuteAction(post.author_id);
+                  toast(
+                    r.active
+                      ? `Muted @${post.author.handle}. They won’t know.`
+                      : `Unmuted @${post.author.handle}.`,
+                  );
+                  router.refresh();
+                }}
+              >
+                Mute @{post.author.handle}
+              </MenuItem>
+              <MenuItem
+                icon={<BlockIcon />}
+                tone="danger"
+                onClick={async () => {
+                  close();
+                  const r = await toggleBlockAction(post.author_id);
+                  toast(
+                    r.active
+                      ? `Blocked @${post.author.handle}.`
+                      : `Unblocked @${post.author.handle}.`,
+                  );
+                  router.refresh();
+                }}
+              >
+                Block @{post.author.handle}
+              </MenuItem>
+            </>
           ) : null}
         </>
       )}
     </Menu>
   );
 
+  const history = post.edited_at ? (
+    <EditHistory
+      postId={post.id}
+      current={{ body: post.body, at: post.edited_at }}
+      open={historyOpen}
+      onClose={() => setHistoryOpen(false)}
+    />
+  ) : null;
+
   // ── Focused (thread subject) layout ──────────────────────────────────────
   if (focus) {
     return (
       <article data-post-id={post.id} className={`px-4 pt-3 pb-2 sm:px-5 ${className}`}>
+        {isPinned ? (
+          <p className="mb-2 flex items-center gap-1.5 pl-[3.6rem] text-caption font-medium text-muted">
+            <PinIcon size={14} className="text-accent" />
+            Pinned post
+          </p>
+        ) : null}
+
         <div className="flex items-start gap-3">
           <Avatar handle={post.author.handle} name={post.author.name} size={46} />
           <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
@@ -225,9 +380,32 @@ export function PostCard({
           body={post.body}
           className="mt-3 text-headline leading-[1.45] tracking-[-0.014em]"
         />
+        {post.poll ? (
+          <PollCard
+            postId={post.id}
+            poll={post.poll}
+            signedIn={!!viewerHandle}
+            isAuthor={isAuthor}
+          />
+        ) : null}
         <QuotedCard post={post} />
+        <ReplyPolicyNote post={post} />
 
-        <p className="mt-3.5 text-caption text-muted">{formatExact(post.created_at)}</p>
+        <p className="mt-3.5 flex flex-wrap items-center gap-x-1.5 text-caption text-muted">
+          <span>{formatExact(post.created_at)}</span>
+          {post.edited_at ? (
+            <>
+              <span aria-hidden>·</span>
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(true)}
+                className="text-accent hover:underline"
+              >
+                Edited
+              </button>
+            </>
+          ) : null}
+        </p>
 
         {post.like_count + post.repost_count + post.quote_count > 0 ? (
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-3 text-caption text-muted">
@@ -274,6 +452,7 @@ export function PostCard({
         )}
 
         <PostActions post={post} signedIn={!!viewerHandle} className="mt-1 max-w-none" />
+        {history}
       </article>
     );
   }
@@ -283,8 +462,15 @@ export function PostCard({
     <article
       data-post-id={post.id}
       onClick={openPost}
-      className={`group/post relative cursor-pointer px-4 pt-3 pb-2 transition-colors hover:bg-surface-hover sm:px-5 ${className}`}
+      className={`group/post relative cursor-pointer px-[var(--row-x)] pt-[var(--row-y)] pb-1 transition-colors hover:bg-surface-hover sm:px-5 ${className}`}
     >
+      {pinned ? (
+        <div className="mb-1.5 flex items-center gap-1.5 pl-[3.4rem] text-caption font-medium text-muted">
+          <PinIcon size={14} className="text-accent" />
+          Pinned
+        </div>
+      ) : null}
+
       {post.reposted_by ? (
         <div className="mb-1.5 flex items-center gap-1.5 pl-[3.4rem] text-caption font-medium text-muted">
           <RepostIcon size={15} className="text-mint" />
@@ -303,7 +489,11 @@ export function PostCard({
       <div className="flex gap-3">
         <div className="flex shrink-0 flex-col items-center">
           <UserHoverCard handle={post.author.handle} signedIn={!!viewerHandle}>
-            <Avatar handle={post.author.handle} name={post.author.name} size={44} />
+            <Avatar
+              handle={post.author.handle}
+              name={post.author.name}
+              className="size-[var(--avatar)]!"
+            />
           </UserHoverCard>
           {connector ? (
             <span className="mt-1.5 w-px flex-1 bg-line" aria-hidden />
@@ -312,7 +502,11 @@ export function PostCard({
 
         <div className="min-w-0 flex-1 pb-1">
           <div className="flex items-start gap-2">
-            <AuthorLine post={post} signedIn={!!viewerHandle} />
+            <AuthorLine
+              post={post}
+              signedIn={!!viewerHandle}
+              onShowHistory={() => setHistoryOpen(true)}
+            />
             {overflow}
           </div>
 
@@ -330,11 +524,20 @@ export function PostCard({
           ) : null}
 
           <RichText body={post.body} className="mt-1 text-body" />
+          {post.poll ? (
+            <PollCard
+              postId={post.id}
+              poll={post.poll}
+              signedIn={!!viewerHandle}
+              isAuthor={isAuthor}
+            />
+          ) : null}
           <QuotedCard post={post} />
 
           <PostActions post={post} signedIn={!!viewerHandle} className="mt-1.5" />
         </div>
       </div>
+      {history}
     </article>
   );
 }

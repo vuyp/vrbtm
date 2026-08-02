@@ -10,6 +10,8 @@ export type User = {
   post_count: number;
   follower_count: number;
   following_count: number;
+  pinned_post_id: string | null;
+  onboarded_at: number | null;
   created_at: number;
 };
 
@@ -18,7 +20,12 @@ export type UserCard = User & {
   is_following: number;
   follows_you: number;
   is_self: number;
+  is_muted: number;
+  is_blocked: number;
 };
+
+/** Who is allowed to reply to a post. */
+export type ReplyPolicy = "everyone" | "followed" | "mentioned";
 
 export type Post = {
   id: string;
@@ -31,7 +38,26 @@ export type Post = {
   repost_count: number;
   reply_count: number;
   quote_count: number;
+  reply_policy: ReplyPolicy;
+  edited_at: number | null;
+  thread_index: number | null;
   created_at: number;
+};
+
+export type PollOption = {
+  id: string;
+  label: string;
+  vote_count: number;
+};
+
+export type Poll = {
+  options: PollOption[];
+  /** Total votes cast across every option. */
+  total: number;
+  closes_at: number;
+  closed: boolean;
+  /** The option this viewer chose, if they have voted. */
+  voted_option_id: string | null;
 };
 
 /** A post joined with its author and the viewer's interaction state. */
@@ -41,10 +67,21 @@ export type FeedPost = Post & {
   reposted: boolean;
   bookmarked: boolean;
   following_author: boolean;
+  /** True when the viewer is allowed to reply under this post's policy. */
+  can_reply: boolean;
+  poll?: Poll | null;
   quoted?: QuotedPost | null;
   reply_to_handle?: string | null;
   /** Set when the post surfaces in a feed because someone reposted it. */
   reposted_by?: { handle: string; name: string } | null;
+  /** Set on a profile timeline when the author has pinned this post. */
+  pinned?: boolean;
+};
+
+export type PostEdit = {
+  id: string;
+  body: string;
+  created_at: number;
 };
 
 export type QuotedPost = {
@@ -83,4 +120,11 @@ export type Trend = {
   tag: string;
   posts: number;
   authors: number;
+  /**
+   * Posts per day over the last week, oldest first — enough to draw the
+   * sparkline that tells you whether a topic is rising or already over.
+   */
+  spark?: number[];
+  /** Whether the viewer follows this topic. */
+  followed?: boolean;
 };

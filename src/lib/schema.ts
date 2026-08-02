@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS users (
   post_count     INTEGER NOT NULL DEFAULT 0,
   follower_count INTEGER NOT NULL DEFAULT 0,
   following_count INTEGER NOT NULL DEFAULT 0,
+  pinned_post_id TEXT,
+  onboarded_at   INTEGER,
   created_at     INTEGER NOT NULL
 );
 
@@ -45,6 +47,12 @@ CREATE TABLE IF NOT EXISTS posts (
   repost_count INTEGER NOT NULL DEFAULT 0,
   reply_count  INTEGER NOT NULL DEFAULT 0,
   quote_count  INTEGER NOT NULL DEFAULT 0,
+  -- Who may reply: everyone · followed (people the author follows) · mentioned.
+  reply_policy TEXT NOT NULL DEFAULT 'everyone',
+  -- Set the first time a post is revised; drives the "Edited" affordance.
+  edited_at   INTEGER,
+  -- Position within a self-authored thread (1-based); NULL for standalone posts.
+  thread_index INTEGER,
   created_at  INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_posts_author  ON posts(author_id, created_at DESC);
@@ -93,6 +101,74 @@ CREATE TABLE IF NOT EXISTS post_tags (
   PRIMARY KEY (post_id, tag)
 );
 CREATE INDEX IF NOT EXISTS idx_post_tags_tag ON post_tags(tag, created_at DESC);
+
+-- Every superseded version of a post body, newest last. A post that has never
+-- been revised has no rows here, so the history view is honest by construction.
+CREATE TABLE IF NOT EXISTS post_edits (
+  id         TEXT PRIMARY KEY,
+  post_id    TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  body       TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_post_edits_post ON post_edits(post_id, created_at DESC);
+
+-- ── Polls ─────────────────────────────────────────────────────────────────────
+-- A poll is an attachment to a post rather than a kind of post, so every feed,
+-- thread and search path keeps working without knowing polls exist.
+
+CREATE TABLE IF NOT EXISTS polls (
+  post_id    TEXT PRIMARY KEY REFERENCES posts(id) ON DELETE CASCADE,
+  closes_at  INTEGER NOT NULL,
+  vote_count INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS poll_options (
+  id         TEXT PRIMARY KEY,
+  post_id    TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  position   INTEGER NOT NULL,
+  label      TEXT NOT NULL,
+  vote_count INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_poll_options_post ON poll_options(post_id, position);
+
+CREATE TABLE IF NOT EXISTS poll_votes (
+  post_id    TEXT NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  option_id  TEXT NOT NULL REFERENCES poll_options(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (post_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_poll_votes_option ON poll_votes(option_id);
+
+-- ── Moderation ────────────────────────────────────────────────────────────────
+-- Muting is one-directional and quiet: their posts leave your feeds, they are
+-- never told. Blocking is mutual and total — neither of you sees the other.
+
+CREATE TABLE IF NOT EXISTS mutes (
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  muted_id   TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, muted_id)
+);
+
+CREATE TABLE IF NOT EXISTS blocks (
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  blocked_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, blocked_id)
+);
+CREATE INDEX IF NOT EXISTS idx_blocks_blocked ON blocks(blocked_id);
+
+-- Following a topic is following a subject rather than a person — it feeds the
+-- home timeline the same way a follow does.
+CREATE TABLE IF NOT EXISTS topic_follows (
+  user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  tag        TEXT NOT NULL COLLATE NOCASE,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, tag)
+);
+CREATE INDEX IF NOT EXISTS idx_topic_follows_tag ON topic_follows(tag);
 
 CREATE TABLE IF NOT EXISTS notifications (
   id         TEXT PRIMARY KEY,
@@ -143,5 +219,44 @@ CREATE TRIGGER IF NOT EXISTS trg_post_del AFTER DELETE ON posts BEGIN
     WHERE OLD.reply_to_id IS NOT NULL AND id = OLD.reply_to_id;
   UPDATE posts SET quote_count = MAX(quote_count - 1, 0)
     WHERE OLD.quote_of_id IS NOT NULL AND id = OLD.quote_of_id;
+  -- A deleted post can't stay pinned to a profile.
+  UPDATE users SET pinned_post_id = NULL WHERE pinned_post_id = OLD.id;
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_vote_ins AFTER INSERT ON poll_votes BEGIN
+  UPDATE poll_options SET vote_count = vote_count + 1 WHERE id = NEW.option_id;
+  UPDATE polls SET vote_count = vote_count + 1 WHERE post_id = NEW.post_id;
+END;
+CREATE TRIGGER IF NOT EXISTS trg_vote_del AFTER DELETE ON poll_votes BEGIN
+  UPDATE poll_options SET vote_count = MAX(vote_count - 1, 0) WHERE id = OLD.option_id;
+  UPDATE polls SET vote_count = MAX(vote_count - 1, 0) WHERE post_id = OLD.post_id;
+END;
+`;
+
+/**
+ * Full-text search.
+ *
+ * Kept apart from SCHEMA because FTS5 is a compile-time option: if the SQLite
+ * this runs against was built without it, search falls back to LIKE rather
+ * than the whole database refusing to open.
+ *
+ * The index is a standalone table (not `content=posts`) because post ids are
+ * TEXT and external-content FTS needs an INTEGER rowid to shadow.
+ */
+export const FTS_SCHEMA = /* sql */ `
+CREATE VIRTUAL TABLE IF NOT EXISTS posts_fts USING fts5(
+  post_id UNINDEXED,
+  body,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+
+CREATE TRIGGER IF NOT EXISTS trg_fts_ins AFTER INSERT ON posts BEGIN
+  INSERT INTO posts_fts (post_id, body) VALUES (NEW.id, NEW.body);
+END;
+CREATE TRIGGER IF NOT EXISTS trg_fts_upd AFTER UPDATE OF body ON posts BEGIN
+  UPDATE posts_fts SET body = NEW.body WHERE post_id = NEW.id;
+END;
+CREATE TRIGGER IF NOT EXISTS trg_fts_del AFTER DELETE ON posts BEGIN
+  DELETE FROM posts_fts WHERE post_id = OLD.id;
 END;
 `;

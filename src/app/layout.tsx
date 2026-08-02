@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { Inter, Instrument_Serif, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/Toast";
+import { PreferencesProvider } from "@/components/Preferences";
+import { PREFERENCES_BOOTSTRAP } from "@/lib/preferences";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -15,6 +17,16 @@ const display = Instrument_Serif({
   weight: "400",
   display: "swap",
   variable: "--font-display-serif",
+});
+
+/**
+ * The reading face — loaded because post bodies can be set in it. A serif drawn
+ * for running text at small sizes, not the display serif the wordmark uses.
+ */
+const reading = Source_Serif_4({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-reading-serif",
 });
 
 export const metadata: Metadata = {
@@ -43,29 +55,29 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/**
- * Resolve the theme before first paint so there is never a flash of the wrong
- * palette. Kept deliberately tiny and dependency-free.
- */
-const THEME_BOOTSTRAP = `(function(){try{
-var s=localStorage.getItem('verbatim-theme');
-var t=s||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
-document.documentElement.dataset.theme=t;
-}catch(e){document.documentElement.dataset.theme='dark';}})();`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
       data-theme="dark"
-      className={`${inter.variable} ${display.variable}`}
+      data-density="comfortable"
+      data-type="regular"
+      data-accent="ember"
+      data-face="sans"
+      data-motion="full"
+      data-counts="on"
+      className={`${inter.variable} ${display.variable} ${reading.variable}`}
       suppressHydrationWarning
     >
       <body className="min-h-dvh antialiased">
+        {/*
+          Theme, accent, density, type scale and motion are all resolved here,
+          before first paint, so none of them is ever seen being applied.
+        */}
         <Script
-          id="verbatim-theme"
+          id="verbatim-preferences"
           strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}
+          dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOTSTRAP }}
         />
         <a
           href="#main"
@@ -73,7 +85,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
-        <ToastProvider>{children}</ToastProvider>
+        <PreferencesProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </PreferencesProvider>
       </body>
     </html>
   );

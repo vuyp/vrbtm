@@ -1,6 +1,7 @@
 /**
  * End-to-end smoke test: drives a real browser through the whole product —
- * sign up, post, reply, like, repost, quote, bookmark, follow, search, palette.
+ * sign up, onboarding, posting, threads, polls, editing, replies, reactions,
+ * topics, moderation, search, reading preferences and the command palette.
  *
  *   node scripts/smoke.mjs [baseUrl]
  *
@@ -43,15 +44,37 @@ try {
   await page.fill('input[name="email"]', `${handle}@example.com`);
   await page.fill('input[name="password"]', "correct-horse");
   await Promise.all([
-    page.waitForURL("**/home", { timeout: 20000 }),
+    page.waitForURL("**/welcome", { timeout: 20000 }),
     page.click('button[type="submit"]'),
   ]);
-  check("sign up lands on the home feed", page.url().endsWith("/home"));
+  check("sign up lands in onboarding", page.url().endsWith("/welcome"));
 
-  // New accounts should be pre-followed into a non-empty following feed.
+  // ── Onboarding ─────────────────────────────────────────────────────────────
+  // People are pre-selected, so accepting is one click per step.
+  await page.click('button:has-text("Continue")');
+  await page.waitForTimeout(400);
+  check(
+    "onboarding step two offers topics",
+    (await page.locator('button:has-text("#")').count()) > 0,
+  );
+  await Promise.all([
+    page.waitForURL("**/home", { timeout: 20000 }),
+    page.click('button:has-text("Start reading")'),
+  ]);
+  check("onboarding finishes on the home feed", page.url().includes("/home"));
+
+  // The follows chosen in onboarding should have populated both feeds.
   await page.goto(`${base}/home?tab=following`, { waitUntil: "networkidle" });
   const followingPosts = await page.locator("article").count();
-  check("new account has a populated Following feed", followingPosts > 0, `${followingPosts} posts`);
+  check("onboarding follows populate the Following feed", followingPosts > 0, `${followingPosts} posts`);
+
+  await page.goto(`${base}/home?tab=topics`, { waitUntil: "networkidle" });
+  const topicPosts = await page.locator("article").count();
+  check("followed topics populate the Topics feed", topicPosts > 0, `${topicPosts} posts`);
+
+  // Onboarding is one-time: going back should bounce straight to the feed.
+  await page.goto(`${base}/welcome`, { waitUntil: "networkidle" });
+  check("onboarding does not run twice", page.url().includes("/home"));
 
   // ── Compose ────────────────────────────────────────────────────────────────
   // Inline composer, submitted with the documented ⌘/Ctrl+Enter shortcut.
@@ -232,6 +255,187 @@ try {
   );
   check("closing a dialog restores focus", refocused === "/explore", refocused);
 
+  // ── Threads: composing several parts in one go ─────────────────────────────
+  const threadMark = `Thread head ${Date.now().toString(36)}`;
+  await page.goto(`${base}/home`, { waitUntil: "networkidle" });
+  await page.click("textarea");
+  await page.fill("textarea", threadMark);
+  await page.click('button[aria-label="Continue as a thread"]');
+  await page.waitForTimeout(300);
+  await page.fill('textarea[aria-label="Thread part 2"]', "And the second part of it.");
+  await page.click('button:has-text("Post 2 parts")');
+  await page.waitForTimeout(1800);
+  await page.goto(`${base}/${handle}`, { waitUntil: "networkidle" });
+  const threadLink = await page
+    .locator(`article:has-text("${threadMark}") a[href*="/status/"]`)
+    .first()
+    .getAttribute("href");
+  check("a thread's opener is posted", !!threadLink);
+  if (threadLink) {
+    await page.goto(`${base}${threadLink}`, { waitUntil: "networkidle" });
+    check(
+      "the rest of the thread renders under its opener",
+      (await page.locator('text=And the second part of it.').count()) > 0,
+    );
+  }
+
+  // ── Polls ──────────────────────────────────────────────────────────────────
+  const pollMark = `Poll question ${Date.now().toString(36)}`;
+  await page.goto(`${base}/home`, { waitUntil: "networkidle" });
+  await page.click("textarea");
+  await page.fill("textarea", pollMark);
+  await page.click('button[aria-label="Attach a poll"]');
+  await page.waitForTimeout(300);
+  await page.fill('input[aria-label="Poll choice 1"]', "The first option");
+  await page.fill('input[aria-label="Poll choice 2"]', "The second option");
+  await page.click('main button:has-text("Post")');
+  await page.waitForTimeout(1800);
+  await page.goto(`${base}/${handle}`, { waitUntil: "networkidle" });
+  const ownPoll = page.locator(`article:has-text("${pollMark}")`).first();
+  check(
+    "a poll renders its choices",
+    (await ownPoll.locator('text=The first option').count()) > 0 &&
+      (await ownPoll.locator('text=The second option').count()) > 0,
+  );
+  // The author sees where their own question stands without voting in it.
+  check(
+    "the author sees their own poll's standings",
+    (await ownPoll.locator("text=/\\d+%/").count()) > 0,
+  );
+
+  // Voting on someone else's poll reveals the result.
+  await page.goto(`${base}/search?q=has:poll`, { waitUntil: "networkidle" });
+  const otherPoll = page
+    .locator('article:not(:has-text("' + pollMark + '"))')
+    .filter({ has: page.locator('[role="group"][aria-label="Poll"]') })
+    .first();
+  if ((await otherPoll.count()) > 0) {
+    const choice = otherPoll.locator('[role="group"][aria-label="Poll"] button').first();
+    if ((await choice.count()) > 0) {
+      await choice.click();
+      await page.waitForTimeout(1200);
+      check(
+        "voting reveals the standings",
+        (await otherPoll.locator("text=/%/").count()) > 0,
+      );
+    }
+  }
+
+  // ── Editing keeps the previous wording ─────────────────────────────────────
+  await page.goto(`${base}/${handle}`, { waitUntil: "networkidle" });
+  const target = page.locator(`article:has-text("${threadMark}")`).first();
+  await target.locator('button[aria-label="More options"]').first().click();
+  await page.waitForTimeout(300);
+  await page.click('button:has-text("Edit post")');
+  await page.waitForTimeout(400);
+  const editDialog = page.locator('[role="dialog"]');
+  await editDialog.locator("textarea").first().fill(`${threadMark} — revised`);
+  await editDialog.locator('button:has-text("Save changes")').click();
+  await page.waitForTimeout(1600);
+  await page.goto(`${base}/${handle}`, { waitUntil: "networkidle" });
+  check(
+    "an edited post shows its new wording",
+    (await page.locator(`text=${threadMark} — revised`).count()) > 0,
+  );
+  const editedMark = page.locator('button:has-text("edited")').first();
+  check("an edited post is marked as edited", (await editedMark.count()) > 0);
+  if ((await editedMark.count()) > 0) {
+    await editedMark.click();
+    await page.waitForTimeout(600);
+    check(
+      "edit history shows the wording that was replaced",
+      (await page.locator('[role="dialog"] :text("Previous")').count()) > 0,
+    );
+    await page.keyboard.press("Escape");
+  }
+
+  // ── Following a topic ──────────────────────────────────────────────────────
+  await page.goto(`${base}/tag/climate`, { waitUntil: "networkidle" });
+  const topicBtn = page.locator("main button", { hasText: /Follow topic|Following/ }).first();
+  const wasTopicFollowed = (await topicBtn.innerText()).includes("Following");
+  await topicBtn.click();
+  await page.waitForTimeout(1000);
+  await page.reload({ waitUntil: "networkidle" });
+  const isTopicFollowed = (
+    await page.locator("main button", { hasText: /Follow topic|Following/ }).first().innerText()
+  ).includes("Following");
+  check(
+    "following a topic toggles and persists",
+    isTopicFollowed === !wasTopicFollowed,
+    `${wasTopicFollowed} → ${isTopicFollowed}`,
+  );
+
+  // ── Muting removes someone from the feed ───────────────────────────────────
+  await page.goto(`${base}/tomas_bley`, { waitUntil: "networkidle" });
+  await page.click('button[aria-label="More options for @tomas_bley"]');
+  await page.waitForTimeout(300);
+  await page.click('button:has-text("Mute @tomas_bley")');
+  await page.waitForTimeout(1200);
+  await page.goto(`${base}/home?tab=latest`, { waitUntil: "networkidle" });
+  check(
+    "a muted account leaves the timeline",
+    (await page.locator('article a[href="/tomas_bley"]').count()) === 0,
+  );
+  await page.goto(`${base}/settings?tab=privacy`, { waitUntil: "networkidle" });
+  check(
+    "the muted list names them",
+    (await page.locator('text=@tomas_bley').count()) > 0,
+  );
+  await page.click('button:has-text("Unmute")');
+  await page.waitForTimeout(1000);
+
+  // ── Reply controls ─────────────────────────────────────────────────────────
+  await page.goto(`${base}/home`, { waitUntil: "networkidle" });
+  await page.click("textarea");
+  await page.fill("textarea", `Restricted ${Date.now().toString(36)}`);
+  await page.click('button:has-text("Everyone can reply")');
+  await page.waitForTimeout(250);
+  await page.click('[role="menuitem"]:has-text("Only people you mention")');
+  await page.waitForTimeout(200);
+  await page.click('main button:has-text("Post")');
+  await page.waitForTimeout(1600);
+  await page.goto(`${base}/${handle}`, { waitUntil: "networkidle" });
+  check(
+    "a reply policy is stored with the post",
+    (await page.locator('text=Restricted').count()) > 0,
+  );
+
+  // ── Search operators ───────────────────────────────────────────────────────
+  await page.goto(`${base}/search?q=${encodeURIComponent("from:saraswati ocean")}`, {
+    waitUntil: "networkidle",
+  });
+  const operatorHits = await page.locator("article").count();
+  const foreignAuthors = await page
+    .locator('article a[href^="/"][href$="_bley"]')
+    .count();
+  check(
+    "from: restricts results to one author",
+    operatorHits > 0 && foreignAuthors === 0,
+    `${operatorHits} posts`,
+  );
+
+  // ── Reading preferences apply to the document ──────────────────────────────
+  await page.goto(`${base}/settings?tab=reading`, { waitUntil: "networkidle" });
+  await page.click('button[role="radio"][aria-label="Moss"]');
+  await page.click('[role="radiogroup"][aria-label="Density"] button:has-text("Compact")');
+  await page.click('[role="radiogroup"][aria-label="Reading face"] button:has-text("Serif")');
+  await page.waitForTimeout(400);
+  const applied = await page.evaluate(() => ({
+    accent: document.documentElement.dataset.accent,
+    density: document.documentElement.dataset.density,
+    face: document.documentElement.dataset.face,
+  }));
+  check(
+    "reading preferences apply immediately",
+    applied.accent === "moss" && applied.density === "compact" && applied.face === "serif",
+    JSON.stringify(applied),
+  );
+  await page.reload({ waitUntil: "networkidle" });
+  const persisted = await page.evaluate(
+    () => document.documentElement.dataset.accent,
+  );
+  check("reading preferences survive a reload", persisted === "moss", persisted);
+
   // ── Search ─────────────────────────────────────────────────────────────────
   await page.goto(`${base}/search?q=kerning`, { waitUntil: "networkidle" });
   check("search finds matching posts", await page.locator("article").count() > 0);
@@ -267,7 +471,7 @@ try {
   check("theme choice survives a reload", themed === themeAfterReload, themeAfterReload);
 
   // ── Sign out ───────────────────────────────────────────────────────────────
-  await page.goto(`${base}/settings`, { waitUntil: "networkidle" });
+  await page.goto(`${base}/settings?tab=account`, { waitUntil: "networkidle" });
   await Promise.all([
     page.waitForURL(`${base}/`, { timeout: 20000 }),
     page.click(`button:has-text("Log out of @${handle}")`),

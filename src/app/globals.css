@@ -6,6 +6,11 @@
  * Semantic colours are plain CSS variables that swap per theme, then handed to
  * Tailwind via `@theme inline`. That means `bg-surface` or `text-muted` is
  * automatically correct in both themes — no `dark:` prefix anywhere in the app.
+ *
+ * Five things are readable from `<html>` and change the whole interface at
+ * once: `data-theme`, `data-accent`, `data-density`, `data-type` and
+ * `data-face`. Every one of them is resolved before first paint, so nothing is
+ * ever seen shifting into place.
  */
 
 :root,
@@ -26,9 +31,9 @@
   --ink-2: #a2a2ae;
   --ink-3: #74747f;
 
-  --accent: #ff5b34;
-  --accent-soft: rgba(255, 91, 52, 0.14);
-  --accent-line: rgba(255, 91, 52, 0.32);
+  --accent-h: 14;
+  --accent-s: 100%;
+  --accent-l: 60%;
   --on-accent: #120603;
 
   --rose: #f8496b;
@@ -37,6 +42,7 @@
   --mint-soft: rgba(47, 214, 138, 0.13);
   --sky: #43b0f5;
   --sky-soft: rgba(67, 176, 245, 0.13);
+  --amber: #f0a63c;
 
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
   --shadow-pop: 0 24px 70px -24px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.4);
@@ -59,9 +65,9 @@
   --ink-2: #66666f;
   --ink-3: #83838c;
 
-  --accent: #e0421a;
-  --accent-soft: rgba(224, 66, 26, 0.1);
-  --accent-line: rgba(224, 66, 26, 0.28);
+  --accent-h: 12;
+  --accent-s: 80%;
+  --accent-l: 47%;
   --on-accent: #fff8f5;
 
   --rose: #e11d48;
@@ -70,11 +76,50 @@
   --mint-soft: rgba(15, 157, 88, 0.1);
   --sky: #0b83d9;
   --sky-soft: rgba(11, 131, 217, 0.1);
+  --amber: #b3720c;
 
   --shadow-card: 0 1px 2px rgba(24, 20, 12, 0.05), 0 12px 28px -18px rgba(24, 20, 12, 0.22);
   --shadow-pop: 0 24px 60px -26px rgba(24, 20, 12, 0.3), 0 2px 6px rgba(24, 20, 12, 0.06);
   --grain-opacity: 0.02;
 }
+
+/*
+ * The accent is stored as three parts rather than a hex value, so every shade
+ * of it — the soft wash, the hairline, the glow — is derived rather than
+ * hand-picked five times over for five palettes.
+ */
+[data-accent="ink"]  { --accent-h: 232; --accent-s: 100%; --accent-l: 71%; --on-accent: #060714; }
+[data-accent="moss"] { --accent-h: 142; --accent-s: 47%;  --accent-l: 46%; --on-accent: #04140a; }
+[data-accent="iris"] { --accent-h: 281; --accent-s: 84%;  --accent-l: 65%; --on-accent: #12041a; }
+[data-accent="sea"]  { --accent-h: 190; --accent-s: 83%;  --accent-l: 42%; --on-accent: #f2fdff; }
+
+[data-theme="light"][data-accent="ink"]  { --accent-l: 58%; --on-accent: #f7f8ff; }
+[data-theme="light"][data-accent="moss"] { --accent-l: 33%; --on-accent: #f4fff7; }
+[data-theme="light"][data-accent="iris"] { --accent-l: 52%; --on-accent: #fdf6ff; }
+[data-theme="light"][data-accent="sea"]  { --accent-l: 35%; --on-accent: #f2fdff; }
+
+:root {
+  --accent: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
+  --accent-soft: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.13);
+  --accent-line: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.32);
+  --accent-glow: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.22);
+
+  /* Density and type scale are two knobs on one rhythm. */
+  --row-y: 0.75rem;
+  --row-x: 1rem;
+  --avatar: 44px;
+  --type-mul: 1;
+}
+
+[data-density="compact"] {
+  --row-y: 0.5rem;
+  --row-x: 0.875rem;
+  --avatar: 38px;
+}
+
+[data-type="small"]  { --type-mul: 0.94; }
+[data-type="large"]  { --type-mul: 1.08; }
+[data-type="xlarge"] { --type-mul: 1.16; }
 
 @theme inline {
   --color-canvas: var(--canvas);
@@ -92,6 +137,7 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-line: var(--accent-line);
+  --color-accent-glow: var(--accent-glow);
   --color-on-accent: var(--on-accent);
 
   --color-rose: var(--rose);
@@ -100,33 +146,36 @@
   --color-mint-soft: var(--mint-soft);
   --color-sky: var(--sky);
   --color-sky-soft: var(--sky-soft);
+  --color-amber: var(--amber);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
   --font-display: var(--font-display-serif), "Iowan Old Style", "Palatino Linotype",
     ui-serif, Georgia, serif;
+  --font-reading: var(--font-reading-serif), "Iowan Old Style", ui-serif, Georgia, serif;
 
   /*
    * One type scale for the whole interface, named for the job rather than the
    * size. Components ask for `text-meta` or `text-body`, so a decision about
    * how a timestamp should read is made once, here, instead of thirty times in
-   * arbitrary pixel values.
+   * arbitrary pixel values. Multiplying through `--type-mul` lets a reader move
+   * the whole scale without any single size losing its place in it.
    */
-  --text-micro: 0.71875rem;
+  --text-micro: calc(0.71875rem * var(--type-mul));
   --text-micro--line-height: 1.35;
-  --text-meta: 0.78125rem;
+  --text-meta: calc(0.78125rem * var(--type-mul));
   --text-meta--line-height: 1.4;
-  --text-caption: 0.84375rem;
+  --text-caption: calc(0.84375rem * var(--type-mul));
   --text-caption--line-height: 1.45;
-  --text-ui: 0.90625rem;
+  --text-ui: calc(0.90625rem * var(--type-mul));
   --text-ui--line-height: 1.45;
-  --text-body: 0.96875rem;
+  --text-body: calc(0.96875rem * var(--type-mul));
   --text-body--line-height: 1.55;
-  --text-lede: 1.0625rem;
+  --text-lede: calc(1.0625rem * var(--type-mul));
   --text-lede--line-height: 1.55;
-  --text-title: 1.1875rem;
+  --text-title: calc(1.1875rem * var(--type-mul));
   --text-title--line-height: 1.3;
-  --text-headline: 1.3125rem;
+  --text-headline: calc(1.3125rem * var(--type-mul));
   --text-headline--line-height: 1.32;
 
   --radius-xs: 6px;
@@ -146,6 +195,7 @@
   --animate-drop: drop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-zoom: zoom 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-settle: settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-grow: grow 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes drop {
@@ -160,6 +210,11 @@
 @keyframes settle {
   from { opacity: 0; transform: translateY(-8px); max-height: 0; }
   to   { opacity: 1; transform: none; max-height: 60rem; }
+}
+/* Poll bars fill from nothing the first time a result is revealed. */
+@keyframes grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
 }
 
 @keyframes fade-up {
@@ -304,6 +359,40 @@ textarea { field-sizing: content; }
   letter-spacing: -0.006em;
 }
 
+/** Row padding, so density is a property of the design, not of each page. */
+@utility row-pad {
+  padding-inline: var(--row-x);
+  padding-block: var(--row-y);
+}
+
+/** The one card treatment: hairline, faint fill, no drop shadow at rest. */
+@utility panel {
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  border-radius: 18px;
+}
+
+/**
+ * Reading mode. A body set in a serif wants more leading and none of the
+ * negative tracking that keeps the sans compact, so the switch is one rule
+ * here rather than a conditional in every component that renders a body.
+ */
+[data-face="serif"] .prose-post {
+  font-family: var(--font-reading);
+  line-height: 1.62;
+  letter-spacing: 0;
+}
+
+/** Counts beneath a feed row are optional; the buttons never are. */
+[data-counts="off"] [data-action-count] {
+  display: none;
+}
+
+/**
+ * Motion is a preference, not a guess. The media query still covers people who
+ * never open settings; `data-motion` lets the choice be made explicitly, and
+ * either signal alone is enough to switch animation off.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -313,4 +402,13 @@ textarea { field-sizing: content; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

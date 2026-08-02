@@ -20,8 +20,20 @@ const RULES = [
     body: "A quote post always renders the original inside it — author, timestamp and all. You can add to someone’s words; you can’t quietly rewrite them.",
   },
   {
-    title: "Two feeds, plainly labelled",
-    body: "“Following” is strictly chronological. “For you” ranks by engagement with a time decay and a nudge toward accounts you already follow. Nothing else is happening behind the curtain.",
+    title: "Four feeds, plainly labelled",
+    body: "“Following” is strictly chronological. “Topics” is everything written under the subjects you follow. “Latest” is everything. “For you” ranks by engagement with a time decay and a nudge toward the accounts and topics you already chose. Nothing else is happening behind the curtain.",
+  },
+  {
+    title: "Edits keep the old wording",
+    body: "A post can be revised for 24 hours. Every version it had before stays readable to anyone who asks — the replies underneath were answering something, and that something doesn’t get to disappear.",
+  },
+  {
+    title: "You choose who can reply",
+    body: "Everyone, the people you follow, or only the people you named in the post. The rule is enforced when the reply is written, not merely drawn on the button.",
+  },
+  {
+    title: "Muting is quiet, blocking is mutual",
+    body: "A mute takes someone out of your feeds and notifications without telling them. A block cuts both ways and removes any follow between you. Both are undoable from Settings.",
   },
   {
     title: "Everything is public",
@@ -58,7 +70,7 @@ export default function AboutPage() {
             { label: "Voices", value: stats.people },
             { label: "Posts", value: stats.posts },
             { label: "Topics", value: stats.topics },
-          ].map((s) => (
+          ].map((s: { label: string; value: number }) => (
             <div
               key={s.label}
               className="rounded-[16px] border border-line bg-surface/60 px-4 py-4"
