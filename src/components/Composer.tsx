@@ -21,7 +21,7 @@ function CharMeter({ used }: { used: number }) {
   const circumference = 2 * Math.PI * r;
   const near = remaining <= 40;
   const over = remaining < 0;
-  const stroke = over ? "var(--rose)" : near ? "#f0a63c" : "var(--accent)";
+  const stroke = over ? "var(--rose)" : near ? "var(--warn)" : "var(--accent)";
 
   return (
     <div className="flex items-center gap-2">
@@ -168,7 +168,7 @@ export function Composer({
       setRestored(false);
       setFocused(false);
       area.current?.blur();
-      toast(replyTo ? "Your reply is live." : quote ? "Quoted." : "Posted to Verbatim.", {
+      toast(replyTo ? "Reply posted." : quote ? "Quote posted." : "Post published.", {
         tone: "success",
         action: result.postId
           ? { label: "View", href: `/${viewer.handle}/status/${result.postId}` }
@@ -206,7 +206,7 @@ export function Composer({
           aria-label={replyTo ? "Write a reply" : "Write a post"}
           aria-autocomplete="list"
           aria-expanded={ac.open}
-          placeholder={placeholder ?? (replyTo ? "Add your reply" : "What deserves saying?")}
+          placeholder={placeholder ?? (replyTo ? "Post your reply" : "What’s happening?")}
           className="w-full resize-none border-0 bg-transparent py-1.5 text-lede tracking-[-0.011em] outline-none placeholder:text-faint"
           maxLength={MAX_POST_LENGTH * 3}
         />
@@ -236,7 +236,7 @@ export function Composer({
                   {item.handle ? (
                     <Avatar handle={item.handle} name={item.label} size={26} link={false} />
                   ) : (
-                    <span className="grid size-[26px] place-items-center rounded-full bg-surface-3 text-caption text-accent">
+                    <span className="grid size-[26px] place-items-center rounded-full bg-surface-3 text-caption text-muted">
                       #
                     </span>
                   )}
@@ -255,7 +255,7 @@ export function Composer({
             <div className="flex items-center gap-1.5 text-caption">
               <span className="font-semibold">{quote.author.name}</span>
               {quote.author.verified ? (
-                <VerifiedBadge size={13} className="text-accent" />
+                <VerifiedBadge size={13} className="text-verified" />
               ) : null}
               <span className="text-muted">@{quote.author.handle}</span>
               <span className="text-faint">·</span>
@@ -287,7 +287,7 @@ export function Composer({
                 type="button"
                 onClick={submit}
                 disabled={!canPost}
-                className="rounded-full bg-accent px-5 py-2 text-ui font-semibold text-on-accent transition enabled:hover:brightness-110 enabled:active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn btn-primary"
               >
                 {pending ? "Posting…" : replyTo ? "Reply" : "Post"}
               </button>

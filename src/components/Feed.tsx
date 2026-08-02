@@ -168,13 +168,16 @@ export function Feed({
   return (
     <div className={className}>
       {newCount > 0 ? (
-        <div className="pointer-events-none sticky top-[3.6rem] z-20 flex justify-center">
+        <div
+          aria-live="polite"
+          className="pointer-events-none sticky top-[calc(var(--header-h)+var(--tabs-h))] z-20 flex justify-center"
+        >
           <button
             type="button"
             onClick={showNewPosts}
-            className="animate-drop pointer-events-auto -mt-1 mb-2 rounded-full bg-accent px-4 py-2 text-caption font-semibold text-on-accent shadow-pop transition hover:brightness-110 active:scale-[.97]"
+            className="btn btn-primary btn-sm animate-drop pointer-events-auto -mt-1 mb-2 shadow-pop"
           >
-            ↑ {formatCount(newCount)} new {newCount === 1 ? "post" : "posts"}
+            {formatCount(newCount)} new {newCount === 1 ? "post" : "posts"}
           </button>
         </div>
       ) : null}
@@ -218,15 +221,12 @@ export function Feed({
             type="button"
             onClick={loadMore}
             disabled={pending}
-            className="rounded-full border border-line px-4 py-2 text-caption font-medium text-muted transition hover:border-line-strong hover:text-ink disabled:opacity-50"
+            className="btn btn-secondary btn-sm"
           >
             {pending ? "Loading…" : "Load more"}
           </button>
         ) : (
-          <p className="text-meta text-faint">
-            <span className="wordmark mr-1.5 text-body">§</span>
-            You’re all caught up
-          </p>
+          <p className="text-meta text-faint">You’re all caught up</p>
         )}
       </div>
     </div>

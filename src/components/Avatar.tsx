@@ -17,30 +17,45 @@ function initials(name: string, handle: string): string {
   return handle.slice(0, 2).toUpperCase();
 }
 
-/**
- * Generated portraits: a two-stop gradient plus an off-centre highlight, seeded
- * by the handle. No uploads, no broken image states, and every account in the
- * product looks intentionally art-directed.
+/*
+ * A fixed, hand-picked set of duotones rather than a hue spun off the hash.
+ * Generated hues wander into neon and clash with the interface; a closed
+ * palette means any two accounts sitting next to each other still look like
+ * they belong to the same product. Every pair carries white text at 4.5:1.
  */
-export function avatarStyle(handle: string): React.CSSProperties {
-  const h = hash(handle);
-  const hue = h % 360;
-  const hue2 = (hue + 34 + (h % 46)) % 360;
-  const x = 24 + (h % 40);
-  const y = 18 + ((h >> 5) % 40);
-  return {
-    backgroundImage: `radial-gradient(circle at ${x}% ${y}%, hsl(${hue2} 92% 70%) 0%, transparent 62%), linear-gradient(148deg, hsl(${hue} 78% 56%) 0%, hsl(${(hue + 300) % 360} 70% 38%) 100%)`,
-  };
+const PALETTE: [string, string][] = [
+  ["#a04e2c", "#68300f"], // terracotta
+  ["#2a6f6d", "#134241"], // teal
+  ["#4a5568", "#272d3a"], // slate
+  ["#5d4e98", "#342b5c"], // iris
+  ["#297d56", "#114b33"], // emerald
+  ["#993b54", "#5c1f30"], // wine
+  ["#3960b0", "#1f3c71"], // cobalt
+  ["#7b6c28", "#473e12"], // olive
+  ["#ad6b21", "#6b3e0e"], // amber
+  ["#44784d", "#25482c"], // moss
+  ["#804385", "#4c2451"], // plum
+  ["#345489", "#1c3250"], // navy
+  ["#97483a", "#5c261d"], // brick
+  ["#42717e", "#24424a"], // steel
+];
+
+function tones(handle: string): [string, string] {
+  return PALETTE[hash(handle) % PALETTE.length];
 }
 
+/** Generated portraits: a flat two-tone wash seeded by the handle. */
+export function avatarStyle(handle: string): React.CSSProperties {
+  const [a, b] = tones(handle);
+  return { backgroundImage: `linear-gradient(150deg, ${a} 0%, ${b} 100%)` };
+}
+
+/** The same duotone stretched wide, calm enough to sit behind a profile. */
 export function bannerStyle(handle: string): React.CSSProperties {
-  const h = hash(`${handle}-banner`);
-  const hue = h % 360;
+  const [a, b] = tones(handle);
   return {
-    backgroundImage: `radial-gradient(120% 140% at 12% 8%, hsl(${hue} 82% 58% / 0.95) 0%, transparent 55%),
-      radial-gradient(100% 120% at 88% 14%, hsl(${(hue + 58) % 360} 86% 52% / 0.85) 0%, transparent 58%),
-      radial-gradient(140% 160% at 55% 120%, hsl(${(hue + 290) % 360} 72% 42% / 0.9) 0%, transparent 62%),
-      linear-gradient(160deg, hsl(${hue} 40% 16%), hsl(${(hue + 40) % 360} 45% 9%))`,
+    backgroundColor: b,
+    backgroundImage: `linear-gradient(103deg, ${b} 0%, ${a} 52%, ${b} 100%)`,
   };
 }
 
@@ -62,17 +77,20 @@ export function Avatar({
 }: AvatarProps) {
   const inner = (
     <span
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-black/10 ring-inset select-none ${className}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-full select-none ${className}`}
       style={{ ...avatarStyle(handle), width: size, height: size }}
       aria-hidden={link ? undefined : true}
     >
-      <span
-        className="wordmark text-white/95 mix-blend-luminosity"
-        style={{ fontSize: Math.round(size * 0.42), textShadow: "0 1px 2px rgba(0,0,0,.28)" }}
-      >
-        {initials(name, handle)}
-      </span>
-      <span className="absolute inset-0 rounded-full bg-gradient-to-b from-white/18 to-transparent" />
+      {/* Below ~26px the initials are illegible anyway — a facepile reads as
+          a row of identities, not as text. */}
+      {size >= 26 ? (
+        <span
+          className="font-semibold text-white/90"
+          style={{ fontSize: Math.round(size * 0.38), letterSpacing: "-0.02em" }}
+        >
+          {initials(name, handle)}
+        </span>
+      ) : null}
     </span>
   );
 
@@ -81,7 +99,7 @@ export function Avatar({
     <Link
       href={`/${handle}`}
       aria-label={`${name} (@${handle})`}
-      className="shrink-0 transition-opacity hover:opacity-88 focus-visible:opacity-88"
+      className="shrink-0 transition-opacity hover:opacity-85 focus-visible:opacity-85"
     >
       {inner}
     </Link>

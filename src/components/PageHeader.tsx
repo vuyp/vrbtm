@@ -13,9 +13,9 @@ export function BackButton() {
       type="button"
       onClick={() => router.back()}
       aria-label="Go back"
-      className="-ml-1 grid size-9 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-surface-2"
+      className="-ml-1.5 grid size-8 shrink-0 place-items-center rounded-full text-ink transition-colors hover:bg-surface-2"
     >
-      <ArrowLeftIcon size={20} />
+      <ArrowLeftIcon size={19} />
     </button>
   );
 }
@@ -40,13 +40,13 @@ export function PageHeader({
 }) {
   return (
     <header className="glass sticky top-0 z-30 border-b border-line">
-      <div className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
+      <div className="flex h-[var(--header-h)] items-center gap-3 px-4 sm:px-5">
         {back ? <BackButton /> : null}
         <Link href="/home" aria-label="Verbatim home" className="lg:hidden">
-          <LogoMark size={28} />
+          <LogoMark size={26} />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-title font-semibold tracking-[-0.018em]">
+          <h1 className="truncate text-lede font-semibold tracking-[-0.016em]">
             {title}
           </h1>
           {subtitle ? (
@@ -77,7 +77,7 @@ export function Tabs({
             href={item.href}
             scroll={false}
             aria-current={active ? "page" : undefined}
-            className={`relative flex-1 shrink-0 px-4 py-3 text-center text-ui whitespace-nowrap transition-colors ${
+            className={`relative flex h-[var(--tabs-h)] flex-1 shrink-0 items-center justify-center px-4 text-ui whitespace-nowrap transition-colors ${
               active ? "font-semibold text-ink" : "text-muted hover:bg-surface-2"
             }`}
           >
@@ -85,7 +85,7 @@ export function Tabs({
             {active ? (
               <span
                 aria-hidden
-                className="absolute inset-x-0 bottom-0 mx-auto h-[3px] w-12 rounded-t-full bg-accent"
+                className="absolute inset-x-0 bottom-0 mx-auto h-[2.5px] w-10 rounded-t-full bg-accent"
               />
             ) : null}
           </Link>

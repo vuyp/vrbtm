@@ -1,79 +1,92 @@
 @import "tailwindcss";
 
 /*
- * Verbatim's design language: ink on paper.
+ * Verbatim's design language.
  *
  * Semantic colours are plain CSS variables that swap per theme, then handed to
  * Tailwind via `@theme inline`. That means `bg-surface` or `text-muted` is
  * automatically correct in both themes — no `dark:` prefix anywhere in the app.
  */
 
+:root {
+  /*
+   * The sticky column header and its tab strip are fixed heights so that every
+   * other sticky thing in the app — profile tabs, the "new posts" pill — can
+   * park itself directly underneath without a hand-tuned magic number that
+   * drifts the moment the title's type size changes.
+   */
+  --header-h: 3.25rem;
+  --tabs-h: 2.75rem;
+}
+
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --canvas: #08080a;
-  --canvas-veil: rgba(8, 8, 10, 0.72);
-  --surface: #0f0f12;
-  --surface-2: #16161b;
-  --surface-3: #1e1e25;
-  --surface-hover: rgba(255, 255, 255, 0.026);
-  --line: #23232b;
-  --line-strong: #33333d;
+  --canvas: #0b0b0d;
+  --canvas-veil: rgba(11, 11, 13, 0.76);
+  --surface: #131316;
+  --surface-2: #1a1a1e;
+  --surface-3: #232329;
+  --surface-hover: rgba(255, 255, 255, 0.032);
+  --line: #26262c;
+  --line-strong: #3a3a42;
 
-  --ink: #f3f3f5;
+  --ink: #f4f4f6;
   /* Meta and faint text carry real information, so both clear 4.5:1 on canvas. */
-  --ink-2: #a2a2ae;
+  --ink-2: #a1a1ab;
   --ink-3: #74747f;
 
-  --accent: #ff5b34;
-  --accent-soft: rgba(255, 91, 52, 0.14);
-  --accent-line: rgba(255, 91, 52, 0.32);
-  --on-accent: #120603;
+  --accent: #f95f31;
+  --accent-soft: rgba(249, 95, 49, 0.13);
+  --accent-line: rgba(249, 95, 49, 0.34);
+  --on-accent: #140703;
 
   --rose: #f8496b;
   --rose-soft: rgba(248, 73, 107, 0.13);
   --mint: #2fd68a;
   --mint-soft: rgba(47, 214, 138, 0.13);
-  --sky: #43b0f5;
-  --sky-soft: rgba(67, 176, 245, 0.13);
+  --sky: #4aa8f0;
+  --sky-soft: rgba(74, 168, 240, 0.13);
+  --verified: #4aa8f0;
+  --warn: #eda13c;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
-  --shadow-pop: 0 24px 70px -24px rgba(0, 0, 0, 0.85), 0 2px 8px rgba(0, 0, 0, 0.4);
-  --grain-opacity: 0.035;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -18px rgba(0, 0, 0, 0.7);
+  --shadow-pop: 0 20px 60px -22px rgba(0, 0, 0, 0.82), 0 2px 8px rgba(0, 0, 0, 0.38);
 }
 
 [data-theme="light"] {
   color-scheme: light;
 
-  --canvas: #fbfaf7;
-  --canvas-veil: rgba(251, 250, 247, 0.76);
-  --surface: #ffffff;
-  --surface-2: #f5f3ee;
-  --surface-3: #ece9e2;
-  --surface-hover: rgba(24, 20, 12, 0.022);
-  --line: #e5e1d8;
-  --line-strong: #d5d0c4;
+  --canvas: #ffffff;
+  --canvas-veil: rgba(255, 255, 255, 0.8);
+  --surface: #f7f7f8;
+  --surface-2: #f0f0f2;
+  --surface-3: #e4e4e8;
+  --surface-hover: rgba(16, 16, 20, 0.028);
+  --line: #e6e6ea;
+  --line-strong: #d0d0d7;
 
-  --ink: #16161a;
-  --ink-2: #66666f;
-  --ink-3: #83838c;
+  --ink: #0e0e11;
+  --ink-2: #5c5c66;
+  --ink-3: #83838d;
 
-  --accent: #e0421a;
-  --accent-soft: rgba(224, 66, 26, 0.1);
-  --accent-line: rgba(224, 66, 26, 0.28);
-  --on-accent: #fff8f5;
+  --accent: #d8401b;
+  --accent-soft: rgba(216, 64, 27, 0.09);
+  --accent-line: rgba(216, 64, 27, 0.28);
+  --on-accent: #fffaf8;
 
-  --rose: #e11d48;
-  --rose-soft: rgba(225, 29, 72, 0.09);
-  --mint: #0f9d58;
-  --mint-soft: rgba(15, 157, 88, 0.1);
-  --sky: #0b83d9;
-  --sky-soft: rgba(11, 131, 217, 0.1);
+  --rose: #d61f4b;
+  --rose-soft: rgba(214, 31, 75, 0.08);
+  --mint: #0d8f4f;
+  --mint-soft: rgba(13, 143, 79, 0.09);
+  --sky: #0d7bd4;
+  --sky-soft: rgba(13, 123, 212, 0.09);
+  --verified: #1183dd;
+  --warn: #b8710d;
 
-  --shadow-card: 0 1px 2px rgba(24, 20, 12, 0.05), 0 12px 28px -18px rgba(24, 20, 12, 0.22);
-  --shadow-pop: 0 24px 60px -26px rgba(24, 20, 12, 0.3), 0 2px 6px rgba(24, 20, 12, 0.06);
-  --grain-opacity: 0.02;
+  --shadow-card: 0 1px 2px rgba(16, 16, 20, 0.05), 0 10px 24px -18px rgba(16, 16, 20, 0.2);
+  --shadow-pop: 0 20px 52px -26px rgba(16, 16, 20, 0.28), 0 2px 6px rgba(16, 16, 20, 0.06);
 }
 
 @theme inline {
@@ -100,9 +113,11 @@
   --color-mint-soft: var(--mint-soft);
   --color-sky: var(--sky);
   --color-sky-soft: var(--sky-soft);
+  --color-verified: var(--verified);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
+  /* Reserved for the wordmark. Nothing else in the product is set in serif. */
   --font-display: var(--font-display-serif), "Iowan Old Style", "Palatino Linotype",
     ui-serif, Georgia, serif;
 
@@ -112,48 +127,50 @@
    * how a timestamp should read is made once, here, instead of thirty times in
    * arbitrary pixel values.
    */
-  --text-micro: 0.71875rem;
-  --text-micro--line-height: 1.35;
-  --text-meta: 0.78125rem;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.4;
+  --text-meta: 0.75rem;
   --text-meta--line-height: 1.4;
-  --text-caption: 0.84375rem;
+  --text-caption: 0.8125rem;
   --text-caption--line-height: 1.45;
-  --text-ui: 0.90625rem;
+  --text-ui: 0.875rem;
   --text-ui--line-height: 1.45;
-  --text-body: 0.96875rem;
+  --text-body: 0.9375rem;
   --text-body--line-height: 1.55;
-  --text-lede: 1.0625rem;
+  --text-lede: 1rem;
   --text-lede--line-height: 1.55;
-  --text-title: 1.1875rem;
+  --text-title: 1.125rem;
   --text-title--line-height: 1.3;
   --text-headline: 1.3125rem;
-  --text-headline--line-height: 1.32;
+  --text-headline--line-height: 1.34;
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.14;
 
   --radius-xs: 6px;
   --radius-sm: 10px;
   --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
 
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
 
-  --animate-fade-up: fade-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-fade-in: fade-in 0.3s ease both;
-  --animate-pop: pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-fade-up: fade-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.24s ease both;
+  --animate-pop: pop 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-sheen: sheen 1.6s linear infinite;
-  --animate-rise: rise 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-drop: drop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-zoom: zoom 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-settle: settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-rise: rise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-drop: drop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-zoom: zoom 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-settle: settle 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes drop {
-  from { opacity: 0; transform: translateY(-12px) scale(0.96); }
+  from { opacity: 0; transform: translateY(-10px) scale(0.97); }
   to   { opacity: 1; transform: none; }
 }
 @keyframes zoom {
-  from { opacity: 0; transform: scale(0.96) translateY(4px); }
+  from { opacity: 0; transform: scale(0.97) translateY(3px); }
   to   { opacity: 1; transform: none; }
 }
 /* A newly posted item settles into the feed instead of appearing abruptly. */
@@ -161,9 +178,8 @@
   from { opacity: 0; transform: translateY(-8px); max-height: 0; }
   to   { opacity: 1; transform: none; max-height: 60rem; }
 }
-
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: none; }
 }
 @keyframes fade-in {
@@ -172,8 +188,8 @@
 }
 @keyframes pop {
   0%   { transform: scale(1); }
-  40%  { transform: scale(1.32); }
-  70%  { transform: scale(0.94); }
+  40%  { transform: scale(1.28); }
+  70%  { transform: scale(0.95); }
   100% { transform: scale(1); }
 }
 @keyframes sheen {
@@ -181,12 +197,8 @@
   to   { background-position: 220% 0; }
 }
 @keyframes rise {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  from { opacity: 0; transform: translateY(12px) scale(0.99); }
   to   { opacity: 1; transform: none; }
-}
-@keyframes ring-out {
-  from { opacity: 0.55; transform: scale(0.5); }
-  to   { opacity: 0; transform: scale(2.1); }
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
@@ -217,17 +229,6 @@ body {
   overflow-wrap: break-word;
 }
 
-/* A whisper of paper grain keeps large flat areas from looking like plastic. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
 ::selection {
   background: var(--accent-soft);
   color: var(--ink);
@@ -243,7 +244,7 @@ body::before {
 /* Keyboard-selected feed rows read as selected without stealing the eye. */
 [data-selected="true"] {
   background: var(--surface-hover);
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 *::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -264,15 +265,11 @@ textarea { field-sizing: content; }
 
 @utility glass {
   background: var(--canvas-veil);
-  backdrop-filter: saturate(180%) blur(16px);
-  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
 }
 
-@utility hairline {
-  border-bottom: 1px solid var(--line);
-}
-
-/** The wordmark's tight, high-contrast serif setting. */
+/** The wordmark's tight, high-contrast serif setting. Logo only. */
 @utility wordmark {
   font-family: var(--font-display);
   font-weight: 400;
@@ -302,6 +299,91 @@ textarea { field-sizing: content; }
   overflow-wrap: anywhere;
   line-height: 1.55;
   letter-spacing: -0.006em;
+}
+
+/*
+ * Buttons. Every pill in the product comes from here, so height, radius and
+ * weight are decided once — the old inline `rounded-full px-4 py-2 …` strings
+ * had drifted into six slightly different buttons.
+ */
+@utility btn {
+  --btn-h: 2.375rem;
+  display: inline-flex;
+  height: var(--btn-h);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding-inline: 1.125rem;
+  font-size: var(--text-ui);
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+@utility btn-sm {
+  --btn-h: 2rem;
+  padding-inline: 0.875rem;
+  font-size: var(--text-caption);
+}
+
+@utility btn-lg {
+  --btn-h: 2.75rem;
+  padding-inline: 1.5rem;
+  font-size: var(--text-body);
+}
+
+@utility btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  &:hover:not(:disabled) { background: color-mix(in oklab, var(--accent) 88%, white); }
+  &:active:not(:disabled) { background: color-mix(in oklab, var(--accent) 88%, black); }
+}
+
+@utility btn-secondary {
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  &:hover:not(:disabled) { background: var(--surface-2); }
+}
+
+@utility btn-ghost {
+  color: var(--ink-2);
+  &:hover:not(:disabled) { background: var(--surface-2); color: var(--ink); }
+}
+
+/** Panels in the right rail, settings rows, and anywhere else content is boxed. */
+@utility card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+/** Text inputs and textareas in forms. */
+@utility field {
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  padding: 0.625rem 0.875rem;
+  font-size: var(--text-body);
+  outline: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  &::placeholder { color: var(--ink-3); }
+  &:hover { border-color: var(--line-strong); }
+  &:focus {
+    border-color: var(--accent);
+    outline: 1px solid var(--accent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

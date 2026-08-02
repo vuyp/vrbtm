@@ -1,6 +1,6 @@
 # Verbatim
 
-**A text-first social platform for people who choose their words carefully.**
+**Social media for people who write.**
 
 Verbatim is a complete, working social network — accounts, a ranked and a
 chronological feed, threaded replies, quote posts, reposts, likes, bookmarks,
@@ -40,7 +40,7 @@ one-click entry as two of them. Good starting points:
 | `quietcode` | Compiler engineer |
 | `tomas_bley` | Urbanist |
 
-Or create a new account — it's pre-followed into the three most-followed voices
+Or create a new account — it's pre-followed into the three most-followed accounts
 so the first session has something to read.
 
 ## What's in it
@@ -76,11 +76,13 @@ the full list of who liked or reposted it.
 theme · `?` for the full list. Dialogs trap Tab and hand focus back to whatever
 opened them.
 
-**Design.** Ink-on-black and ink-on-paper themes, resolved before first paint so
-there's no flash. Avatars and profile banners are generated deterministically
-from each handle — no uploads, no broken images. Colour *and* type are semantic
-tokens: components ask for `text-meta` or `bg-surface`, never a pixel size or a
-`dark:` variant, so how a timestamp reads is decided once.
+**Design.** A dark and a light theme, resolved before first paint so there's no
+flash. Avatars and profile banners are generated from each handle out of a
+closed, hand-picked palette — no uploads, no broken images, and no two accounts
+next to each other that look like they came from different products. Colour,
+type *and* controls are tokens: components ask for `text-meta`, `bg-surface` or
+`btn btn-primary`, never a pixel size or a `dark:` variant, so how a timestamp
+reads — or how tall a button is — is decided once.
 
 ## Architecture
 
@@ -123,6 +125,12 @@ A few decisions worth knowing about:
 - **Feed rows animate with `backwards` fill.** An element left in a filling
   animation keeps the stacking context its transform created, which trapped
   hover cards beneath later rows.
+- **The right rail is on every route.** Hiding it on Explore and Search left a
+  340px hole beside the column; instead `RightRail` drops whichever *panel*
+  would repeat the page it sits next to.
+- **Sticky offsets come from `--header-h`.** Profile tabs and the "new posts"
+  pill park under the column header by variable, not by a magic number that
+  drifts whenever the title's type size changes.
 
 ## Commands
 
@@ -133,7 +141,7 @@ npm start          # serve the production build
 npm run reseed     # wipe and rebuild the database
 npm run typecheck  # tsc --noEmit
 npm run smoke      # end-to-end browser test (needs a running server)
-npm run shots      # screenshot every page, light and dark
+npm run shots      # screenshot every page, signed in and out, light and dark
 ```
 
 `smoke` and `shots` take an optional base URL:

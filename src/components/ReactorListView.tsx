@@ -5,6 +5,7 @@ import { getPost, getPostReactors } from "@/lib/queries";
 import { PageHeader, Tabs } from "./PageHeader";
 import { UserRow } from "./UserRow";
 import { EmptyState } from "./EmptyState";
+import { HeartIcon, RepostIcon } from "./Icons";
 import { excerpt } from "@/lib/text";
 
 /** Shared body for a post's "who liked" and "who reposted" lists. */
@@ -48,7 +49,7 @@ export async function ReactorListView({
 
       {people.length === 0 ? (
         <EmptyState
-          glyph={kind === "likes" ? "♡" : "↻"}
+          icon={kind === "likes" ? <HeartIcon size={20} /> : <RepostIcon size={20} />}
           title={kind === "likes" ? "No likes yet" : "No reposts yet"}
           body={
             kind === "likes"

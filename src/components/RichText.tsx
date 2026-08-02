@@ -12,15 +12,12 @@ import { prettyUrl } from "@/lib/format";
 export function RichText({
   body,
   className = "",
-  muted = false,
 }: {
   body: string;
   className?: string;
-  muted?: boolean;
 }) {
-  const linkClass = muted
-    ? "text-ink/80 underline decoration-line underline-offset-2"
-    : "text-accent hover:underline underline-offset-2 decoration-accent-line";
+  const linkClass =
+    "text-accent decoration-accent-line underline-offset-2 hover:underline";
 
   return (
     <p className={`prose-post ${className}`}>

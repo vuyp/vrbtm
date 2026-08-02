@@ -20,9 +20,9 @@ export function MobileNav({ viewer, unread }: { viewer: User | null; unread: num
           type="button"
           onClick={() => composer.open()}
           aria-label="Write a new post"
-          className="fixed right-5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-pop transition active:scale-95 lg:hidden"
+          className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-40 grid size-13 place-items-center rounded-full bg-accent text-on-accent shadow-pop transition active:scale-95 lg:hidden"
         >
-          <FeatherIcon size={23} />
+          <FeatherIcon size={21} />
         </button>
       ) : null}
 
@@ -41,9 +41,9 @@ export function MobileNav({ viewer, unread }: { viewer: User | null; unread: num
                   }`}
                 >
                   <span className="relative">
-                    <Icon size={23} />
+                    <Icon size={22} />
                     {badge ? (
-                      <span className="tabular absolute -top-1 -right-2 grid h-[16px] min-w-[16px] place-items-center rounded-full bg-accent px-1 text-micro font-bold text-on-accent">
+                      <span className="tabular absolute -top-1 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-micro font-semibold text-on-accent">
                         {badge > 9 ? "9+" : badge}
                       </span>
                     ) : null}

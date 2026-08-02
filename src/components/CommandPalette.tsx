@@ -228,7 +228,7 @@ export function CommandPalette({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Search people, topics, or jump anywhere…"
+          placeholder="Search or jump to…"
           aria-label="Command palette"
           className="w-full bg-transparent text-lede outline-none placeholder:text-faint"
         />

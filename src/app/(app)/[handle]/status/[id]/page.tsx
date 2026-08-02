@@ -82,7 +82,7 @@ export default async function StatusPage({
           <Composer
             viewer={viewer}
             replyTo={{ id: post.id, handle: post.author.handle }}
-            placeholder="Add your reply"
+            placeholder="Post your reply"
           />
         </div>
       ) : (

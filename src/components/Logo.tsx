@@ -41,10 +41,18 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 export function Logo({
   size = 32,
   showText = true,
+  /**
+   * Classes for the wordmark itself — this is how a caller hides the text at a
+   * breakpoint. Rendering two whole Logos and hiding one doesn't work: `hidden`
+   * is emitted before `inline-flex` in Tailwind's display group, so the
+   * component's own `inline-flex` wins and both copies paint.
+   */
+  textClassName = "",
   className = "",
 }: {
   size?: number;
   showText?: boolean;
+  textClassName?: string;
   className?: string;
 }) {
   return (
@@ -55,7 +63,9 @@ export function Logo({
     >
       <LogoMark size={size} />
       {showText ? (
-        <span className="wordmark text-[26px] leading-none">Verbatim</span>
+        <span className={`wordmark text-[26px] leading-none ${textClassName}`}>
+          Verbatim
+        </span>
       ) : null}
     </Link>
   );

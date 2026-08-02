@@ -11,9 +11,6 @@ import {
 import { HANDLE_RE } from "@/lib/validation";
 import { Avatar } from "./Avatar";
 
-const inputClass =
-  "w-full rounded-[12px] border border-line bg-surface px-3.5 py-3 text-body outline-none transition-colors placeholder:text-faint focus:border-accent-line focus:bg-canvas";
-
 function Field({
   label,
   error,
@@ -50,14 +47,18 @@ function FormError({ message }: { message?: string }) {
   );
 }
 
-function SubmitButton({ pending, children }: { pending: boolean; children: string }) {
+function SubmitButton({
+  pending,
+  pendingLabel,
+  children,
+}: {
+  pending: boolean;
+  pendingLabel: string;
+  children: string;
+}) {
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="w-full rounded-full bg-accent py-3 text-body font-semibold text-on-accent transition enabled:hover:brightness-110 enabled:active:scale-[.99] disabled:opacity-60"
-    >
-      {pending ? "One moment…" : children}
+    <button type="submit" disabled={pending} className="btn btn-primary btn-lg w-full">
+      {pending ? pendingLabel : children}
     </button>
   );
 }
@@ -73,10 +74,8 @@ export function LogInForm({
 
   return (
     <div>
-      <h1 className="wordmark text-[40px] leading-none">Welcome back</h1>
-      <p className="mt-2 text-body text-muted">
-        Sign in to keep the conversation going.
-      </p>
+      <h1 className="text-display font-semibold tracking-[-0.028em]">Welcome back</h1>
+      <p className="mt-2 text-body text-muted">Sign in to your Verbatim account.</p>
 
       <form action={action} className="mt-7 flex flex-col gap-4">
         {next ? <input type="hidden" name="next" value={next} /> : null}
@@ -88,7 +87,7 @@ export function LogInForm({
             autoComplete="username"
             required
             placeholder="you@example.com"
-            className={inputClass}
+            className="field"
           />
         </Field>
 
@@ -98,18 +97,20 @@ export function LogInForm({
             type="password"
             autoComplete="current-password"
             required
-            className={inputClass}
+            className="field"
           />
         </Field>
 
-        <SubmitButton pending={pending}>Sign in</SubmitButton>
+        <SubmitButton pending={pending} pendingLabel="Signing in…">
+          Sign in
+        </SubmitButton>
       </form>
 
       {demoAccounts.length > 0 ? (
         <div className="mt-8">
           <div className="flex items-center gap-3">
             <span className="h-px flex-1 bg-line" />
-            <span className="text-meta text-faint">or look around as</span>
+            <span className="text-meta text-faint">or try a demo account</span>
             <span className="h-px flex-1 bg-line" />
           </div>
           <div className="mt-4 grid gap-2">
@@ -118,7 +119,7 @@ export function LogInForm({
                 key={a.handle}
                 type="button"
                 onClick={() => demoLogInAction(a.handle)}
-                className="flex items-center gap-3 rounded-[14px] border border-line bg-surface px-3 py-2.5 text-left transition-all hover:-translate-y-px hover:border-accent-line"
+                className="flex items-center gap-3 rounded-[14px] border border-line px-3 py-2.5 text-left transition-colors hover:border-line-strong hover:bg-surface-2"
               >
                 <Avatar handle={a.handle} name={a.name} size={34} link={false} />
                 <span className="min-w-0 flex-1">
@@ -129,7 +130,7 @@ export function LogInForm({
                     @{a.handle}
                   </span>
                 </span>
-                <span className="shrink-0 text-meta text-accent">Enter →</span>
+                <span className="shrink-0 text-meta font-medium text-accent">Sign in</span>
               </button>
             ))}
           </div>
@@ -154,9 +155,11 @@ export function SignUpForm({ next }: { next?: string }) {
 
   return (
     <div>
-      <h1 className="wordmark text-[40px] leading-none">Claim your handle</h1>
+      <h1 className="text-display font-semibold tracking-[-0.028em]">
+        Create your account
+      </h1>
       <p className="mt-2 text-body text-muted">
-        One account, one voice. It takes about twenty seconds.
+        Free, and it takes under a minute.
       </p>
 
       <form action={action} className="mt-7 flex flex-col gap-4">
@@ -170,7 +173,7 @@ export function SignUpForm({ next }: { next?: string }) {
             required
             maxLength={50}
             placeholder="Ada Lovelace"
-            className={inputClass}
+            className="field"
           />
         </Field>
 
@@ -179,7 +182,7 @@ export function SignUpForm({ next }: { next?: string }) {
           error={state.errors?.handle}
           hint={
             handle && handleValid
-              ? `Your profile will live at verbatim.social/${handle}`
+              ? `Your profile will live at /${handle}`
               : "3–20 characters — letters, numbers and underscores."
           }
         >
@@ -196,9 +199,7 @@ export function SignUpForm({ next }: { next?: string }) {
               autoCapitalize="none"
               spellCheck={false}
               placeholder="ada"
-              className={`${inputClass} pl-8 ${
-                !handleValid ? "border-rose/50" : ""
-              }`}
+              className={`field pl-8 ${!handleValid ? "border-rose/50" : ""}`}
             />
           </span>
         </Field>
@@ -210,7 +211,7 @@ export function SignUpForm({ next }: { next?: string }) {
             autoComplete="email"
             required
             placeholder="you@example.com"
-            className={inputClass}
+            className="field"
           />
         </Field>
 
@@ -225,15 +226,17 @@ export function SignUpForm({ next }: { next?: string }) {
             autoComplete="new-password"
             required
             minLength={8}
-            className={inputClass}
+            className="field"
           />
         </Field>
 
-        <SubmitButton pending={pending}>Create account</SubmitButton>
+        <SubmitButton pending={pending} pendingLabel="Creating account…">
+          Create account
+        </SubmitButton>
       </form>
 
       <p className="mt-6 text-center text-meta leading-relaxed text-faint">
-        Everything you post on Verbatim is public. Be someone worth quoting.
+        Posts, replies, likes and follows on Verbatim are public.
       </p>
 
       <p className="mt-6 text-center text-ui text-muted">

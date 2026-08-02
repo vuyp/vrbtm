@@ -44,7 +44,7 @@ function Stat({ href, value, label }: { href: string; value: number; label: stri
       <span className="tabular text-body font-semibold group-hover:underline">
         {formatCount(value)}
       </span>
-      <span className="text-ui text-muted group-hover:underline">{label}</span>
+      <span className="text-caption text-muted group-hover:underline">{label}</span>
     </Link>
   );
 }
@@ -84,7 +84,7 @@ export default async function ProfilePage({
       />
 
       <div
-        className="relative h-36 w-full sm:h-44"
+        className="relative h-32 w-full sm:h-40"
         style={bannerStyle(user.handle)}
         aria-hidden
       >
@@ -93,13 +93,13 @@ export default async function ProfilePage({
 
       <div className="px-4 pb-4 sm:px-5">
         <div className="flex items-end justify-between gap-3">
-          <div className="-mt-12 rounded-full ring-4 ring-canvas sm:-mt-14">
+          <div className="-mt-11 rounded-full ring-4 ring-canvas sm:-mt-13">
             <Avatar
               handle={user.handle}
               name={user.name}
-              size={96}
+              size={88}
               link={false}
-              className="sm:size-[108px]!"
+              className="sm:size-[100px]!"
             />
           </div>
 
@@ -107,7 +107,7 @@ export default async function ProfilePage({
             {isSelf ? (
               <Link
                 href="/settings"
-                className="rounded-full border border-line-strong px-4 py-2 text-ui font-semibold transition hover:bg-surface-2"
+                className="btn btn-secondary"
               >
                 Edit profile
               </Link>
@@ -123,10 +123,10 @@ export default async function ProfilePage({
         </div>
 
         <div className="mt-3">
-          <h2 className="flex items-center gap-1.5 text-[22px] font-semibold tracking-[-0.022em]">
+          <h2 className="flex items-center gap-1.5 text-headline font-semibold tracking-[-0.024em]">
             {user.name}
             {user.verified ? (
-              <VerifiedBadge size={19} className="text-accent" />
+              <VerifiedBadge size={19} className="text-verified" />
             ) : null}
           </h2>
           <div className="mt-0.5 flex flex-wrap items-center gap-2">
@@ -135,7 +135,7 @@ export default async function ProfilePage({
               <span className="text-caption text-faint">{user.pronouns}</span>
             ) : null}
             {followsYou ? (
-              <span className="rounded-[5px] bg-surface-2 px-1.5 py-0.5 text-micro font-medium text-muted">
+              <span className="rounded-[5px] border border-line px-1.5 py-0.5 text-micro font-medium text-muted">
                 Follows you
               </span>
             ) : null}
@@ -146,10 +146,10 @@ export default async function ProfilePage({
           <p className="prose-post mt-3 text-body">{user.bio}</p>
         ) : null}
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-ui text-muted">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-caption text-muted">
           {user.location ? (
             <span className="inline-flex items-center gap-1.5">
-              <PinIcon size={16} className="text-faint" />
+              <PinIcon size={15} className="text-faint" />
               {user.location}
             </span>
           ) : null}
@@ -160,12 +160,12 @@ export default async function ProfilePage({
               rel="noopener noreferrer nofollow"
               className="inline-flex items-center gap-1.5 text-accent hover:underline"
             >
-              <LinkIcon size={16} />
+              <LinkIcon size={15} />
               {prettyUrl(user.website)}
             </a>
           ) : null}
           <span className="inline-flex items-center gap-1.5">
-            <CalendarIcon size={16} className="text-faint" />
+            <CalendarIcon size={15} className="text-faint" />
             Joined {formatJoined(user.created_at)}
           </span>
         </div>
@@ -184,7 +184,7 @@ export default async function ProfilePage({
         </div>
       </div>
 
-      <div className="sticky top-[3.35rem] z-20 border-y border-line bg-canvas/90 backdrop-blur">
+      <div className="glass sticky top-[var(--header-h)] z-20 border-y border-line">
         <Tabs
           current={`/${user.handle}?tab=${active}`}
           items={TABS.map((t) => ({
@@ -209,7 +209,7 @@ export default async function ProfilePage({
                 : `@${user.handle} hasn’t posted yet`,
           body:
             isSelf && active === "posts"
-              ? "Your first post is the hardest. Say something you'd want quoted."
+              ? "Write your first post — it will show up here."
               : "When they do, it will show up here.",
         }}
       />

@@ -43,7 +43,7 @@ export default async function TagPage({
         viewerHandle={viewer?.handle ?? null}
         empty={{
           title: `Nothing tagged #${name} yet`,
-          body: "Use the tag in a post and you’ll start this topic off.",
+          body: "Use this tag in a post to start the topic off.",
         }}
       />
     </>

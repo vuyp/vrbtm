@@ -70,7 +70,7 @@ export async function signUpAction(
   if ("errors" in result) return { errors: result.errors };
 
   // A brand-new account with an empty feed is a dead end — follow the three
-  // most-followed voices so the first session has something to read.
+  // most-followed accounts so the first session has something to read.
   const starters = db
     .prepare(
       `SELECT id FROM users WHERE id <> ? ORDER BY follower_count DESC LIMIT 3`,

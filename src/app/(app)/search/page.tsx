@@ -7,6 +7,7 @@ import { SearchBox } from "@/components/SearchBox";
 import { Feed } from "@/components/Feed";
 import { UserRow } from "@/components/UserRow";
 import { EmptyState } from "@/components/EmptyState";
+import { SearchIcon } from "@/components/Icons";
 import { formatCount } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ export default async function SearchPage({
           <SearchBox />
         </div>
         <EmptyState
-          glyph="?"
+          icon={<SearchIcon size={20} />}
           title="Search Verbatim"
           body="Find people, posts and topics. Try a name, a phrase, or a #hashtag."
         />
@@ -73,16 +74,16 @@ export default async function SearchPage({
 
       {tab !== "posts" && tags.length > 0 ? (
         <section className="border-b border-line px-4 py-4 sm:px-5">
-          <h2 className="mb-2 text-ui font-semibold text-muted">Topics</h2>
+          <h2 className="mb-2.5 text-ui font-semibold tracking-[-0.01em]">Topics</h2>
           <ul className="flex flex-wrap gap-2">
             {tags.map((t) => (
               <li key={t.tag}>
                 <Link
                   href={`/tag/${encodeURIComponent(t.tag)}`}
-                  className="inline-flex items-baseline gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-ui transition-colors hover:border-accent-line hover:text-accent"
+                  className="inline-flex items-baseline gap-2 rounded-full border border-line px-3.5 py-1.5 text-ui transition-colors hover:border-line-strong hover:bg-surface-2"
                 >
                   <span className="font-medium">#{t.tag}</span>
-                  <span className="text-micro text-faint">{formatCount(t.posts)}</span>
+                  <span className="tabular text-micro text-faint">{formatCount(t.posts)}</span>
                 </Link>
               </li>
             ))}
@@ -92,7 +93,7 @@ export default async function SearchPage({
 
       {tab !== "posts" && people.length > 0 ? (
         <section className="border-b border-line py-2">
-          <h2 className="px-4 py-2 text-ui font-semibold text-muted sm:px-5">
+          <h2 className="px-4 py-2 text-ui font-semibold tracking-[-0.01em] sm:px-5">
             People
           </h2>
           <ul>
@@ -115,7 +116,7 @@ export default async function SearchPage({
 
       {tab !== "people" ? (
         <>
-          <h2 className="px-4 pt-4 pb-2 text-ui font-semibold text-muted sm:px-5">
+          <h2 className="px-4 pt-4 pb-1 text-ui font-semibold tracking-[-0.01em] sm:px-5">
             Posts
           </h2>
           <Feed

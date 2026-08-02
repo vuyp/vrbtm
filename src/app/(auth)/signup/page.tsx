@@ -5,7 +5,7 @@ import { SignUpForm } from "@/components/AuthForms";
 
 export const metadata: Metadata = {
   title: "Create your account",
-  description: "Claim your handle on Verbatim.",
+  description: "Create your Verbatim account.",
 };
 export const dynamic = "force-dynamic";
 

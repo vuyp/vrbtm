@@ -9,6 +9,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { useComposer } from "./ComposerProvider";
 import { useShortcutsHelp } from "./Shortcuts";
 import { logOutAction } from "@/lib/actions";
+import { formatCount } from "@/lib/format";
 import type { User } from "@/lib/types";
 import {
   BellIcon,
@@ -64,10 +65,9 @@ export function Sidebar({
   const items = navItems(viewer, unread);
 
   return (
-    <div className="flex h-dvh flex-col gap-1 py-3 xl:pr-4">
-      <div className="mb-1 px-2 xl:px-3">
-        <Logo size={34} showText={false} className="xl:hidden" />
-        <Logo size={32} className="hidden xl:inline-flex" />
+    <div className="flex h-dvh flex-col py-3 xl:pr-4">
+      <div className="mb-3 px-2 xl:px-2.5">
+        <Logo size={30} textClassName="hidden xl:inline" />
       </div>
 
       <nav className="flex flex-col gap-0.5">
@@ -78,26 +78,26 @@ export function Sidebar({
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex items-center gap-3.5 rounded-full px-3 py-2.5 text-lede transition-colors xl:pr-6 ${
+              className={`flex items-center gap-3 rounded-full px-2.5 py-2 text-body transition-colors xl:pr-5 ${
                 active
-                  ? "font-semibold text-ink"
+                  ? "bg-surface-2 font-semibold text-ink"
                   : "text-muted hover:bg-surface-2 hover:text-ink"
               }`}
             >
-              <span className="relative grid size-7 shrink-0 place-items-center">
-                <Icon size={24} />
+              <span className="relative grid size-6 shrink-0 place-items-center">
+                <Icon size={22} />
                 {badge ? (
-                  <span className="tabular absolute -top-1 -right-1.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-accent px-1 text-micro font-bold text-on-accent ring-2 ring-canvas">
+                  <span
+                    aria-hidden
+                    className="tabular absolute -top-1.5 -right-2 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-micro font-semibold text-on-accent ring-2 ring-canvas"
+                  >
                     {badge > 99 ? "99+" : badge}
                   </span>
                 ) : null}
               </span>
               <span className="hidden xl:inline">{label}</span>
-              {active ? (
-                <span
-                  aria-hidden
-                  className="absolute inset-y-1 -left-2 w-[3px] rounded-full bg-accent"
-                />
+              {badge ? (
+                <span className="sr-only">{formatCount(badge)} unread</span>
               ) : null}
             </Link>
           );
@@ -108,18 +108,15 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => composer.open()}
-          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-body font-semibold text-on-accent transition hover:brightness-110 active:scale-[.98] xl:w-full"
+          className="btn btn-primary btn-lg mt-4 xl:w-full"
         >
-          <FeatherIcon size={20} className="xl:hidden" />
+          <FeatherIcon size={19} className="xl:hidden" />
           <span className="hidden xl:inline">Post</span>
         </button>
       ) : (
-        <Link
-          href="/signup"
-          className="mt-4 flex items-center justify-center gap-2 rounded-full bg-accent py-3 text-body font-semibold text-on-accent transition hover:brightness-110"
-        >
-          <FeatherIcon size={20} className="xl:hidden" />
-          <span className="hidden xl:inline">Join Verbatim</span>
+        <Link href="/signup" className="btn btn-primary btn-lg mt-4 xl:w-full">
+          <FeatherIcon size={19} className="xl:hidden" />
+          <span className="hidden xl:inline">Create account</span>
         </Link>
       )}
 
@@ -132,9 +129,9 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={toggle}
-                className="flex w-full items-center gap-2.5 rounded-full p-2 text-left transition-colors hover:bg-surface-2"
+                className="flex w-full items-center gap-2.5 rounded-full p-1.5 text-left transition-colors hover:bg-surface-2"
               >
-                <Avatar handle={viewer.handle} name={viewer.name} size={38} link={false} />
+                <Avatar handle={viewer.handle} name={viewer.name} size={36} link={false} />
                 <span className="hidden min-w-0 flex-1 xl:block">
                   <span className="block truncate text-ui font-semibold">
                     {viewer.name}
@@ -143,7 +140,7 @@ export function Sidebar({
                     @{viewer.handle}
                   </span>
                 </span>
-                <MoreIcon size={18} className="hidden shrink-0 text-muted xl:block" />
+                <MoreIcon size={17} className="hidden shrink-0 text-muted xl:block" />
               </button>
             )}
           >
@@ -164,6 +161,15 @@ export function Sidebar({
                   Keyboard shortcuts
                 </MenuItem>
                 <MenuItem
+                  icon={<SettingsIcon />}
+                  onClick={() => {
+                    close();
+                  }}
+                  href="/settings"
+                >
+                  Settings
+                </MenuItem>
+                <MenuItem
                   icon={<LogoutIcon />}
                   tone="danger"
                   onClick={() => {
@@ -179,10 +185,7 @@ export function Sidebar({
         ) : (
           <div className="flex flex-col items-center gap-2 pb-1 xl:items-stretch">
             <ThemeToggle className="xl:self-center" />
-            <Link
-              href="/login"
-              className="hidden rounded-full border border-line py-2.5 text-center text-ui font-semibold transition hover:bg-surface-2 xl:block"
-            >
+            <Link href="/login" className="btn btn-secondary hidden xl:flex">
               Sign in
             </Link>
           </div>

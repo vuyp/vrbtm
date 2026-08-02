@@ -4,6 +4,7 @@ import { getFollowList, getUserByHandle } from "@/lib/queries";
 import { PageHeader, Tabs } from "./PageHeader";
 import { UserRow } from "./UserRow";
 import { EmptyState } from "./EmptyState";
+import { UsersIcon } from "./Icons";
 
 /** Shared body for /[handle]/followers and /[handle]/following. */
 export async function FollowListView({
@@ -37,7 +38,7 @@ export async function FollowListView({
 
       {people.length === 0 ? (
         <EmptyState
-          glyph="@"
+          icon={<UsersIcon size={20} />}
           title={
             kind === "followers"
               ? `@${user.handle} has no followers yet`

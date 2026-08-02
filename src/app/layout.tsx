@@ -19,15 +19,15 @@ const display = Instrument_Serif({
 
 export const metadata: Metadata = {
   title: {
-    default: "Verbatim — say it exactly",
+    default: "Verbatim — social media for people who write",
     template: "%s · Verbatim",
   },
   description:
-    "Verbatim is a text-first social platform for people who choose their words carefully. No noise, no autoplay — just what was actually said.",
+    "Verbatim is a text-first social network. 500 characters, threaded conversations, quotes that carry their original, and a feed that is honest about how it was ordered.",
   applicationName: "Verbatim",
   openGraph: {
-    title: "Verbatim — say it exactly",
-    description: "A text-first social platform for people who choose their words carefully.",
+    title: "Verbatim — social media for people who write",
+    description: "A text-first social network with 500-character posts and threaded conversations.",
     siteName: "Verbatim",
     type: "website",
   },
@@ -35,8 +35,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#08080a" },
-    { media: "(prefers-color-scheme: light)", color: "#fbfaf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0d" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -69,7 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-ui focus:font-semibold focus:text-on-accent"
+          className="sr-only focus:not-sr-only focus:btn focus:btn-primary focus:fixed focus:top-3 focus:left-3 focus:z-[100]"
         >
           Skip to content
         </a>

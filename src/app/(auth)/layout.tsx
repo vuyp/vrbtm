@@ -1,84 +1,80 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { CompassIcon, KeyboardIcon, QuoteIcon } from "@/components/Icons";
 
-const PULL_QUOTES = [
+const POINTS = [
   {
-    quote: "Say it exactly, or don’t say it at all.",
-    attribution: "The one house rule",
+    icon: QuoteIcon,
+    title: "Quotes carry their context",
+    body: "The original travels with the reply, in full.",
+  },
+  {
+    icon: CompassIcon,
+    title: "Two feeds, plainly labelled",
+    body: "Chronological when you want it, ranked when you don’t.",
+  },
+  {
+    icon: KeyboardIcon,
+    title: "Built for the keyboard",
+    body: "Read, write and navigate without the mouse.",
   },
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
-  const pull = PULL_QUOTES[0];
-
   return (
-    <div className="relative z-1 grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid min-h-dvh lg:grid-cols-2 xl:grid-cols-[1.1fr_1fr]">
       {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden border-r border-line lg:block">
-        <div
-          aria-hidden
-          className="absolute inset-0"
-          style={{
-            backgroundImage:
-              "radial-gradient(110% 90% at 8% 6%, rgba(255,91,52,.34) 0%, transparent 58%), radial-gradient(90% 80% at 92% 22%, rgba(120,60,255,.22) 0%, transparent 60%), radial-gradient(120% 120% at 60% 110%, rgba(255,140,60,.18) 0%, transparent 62%)",
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "linear-gradient(var(--ink) 1px, transparent 1px), linear-gradient(90deg, var(--ink) 1px, transparent 1px)",
-            backgroundSize: "68px 68px",
-          }}
-        />
+      <aside className="hidden border-r border-line bg-surface/60 lg:block">
+        <div className="flex h-full flex-col justify-between p-10 xl:p-14">
+          <Logo size={30} />
 
-        <div className="relative flex h-full flex-col justify-between p-10 xl:p-14">
-          <Logo size={38} />
+          <div className="max-w-md">
+            <p className="text-[clamp(2rem,3.2vw,2.75rem)] leading-[1.06] font-semibold tracking-[-0.032em]">
+              Social media for people who write.
+            </p>
+            <p className="mt-4 text-lede leading-relaxed text-muted">
+              Five hundred characters, threaded conversations, and a feed that is
+              honest about how it was ordered.
+            </p>
 
-          <div className="max-w-lg">
-            <p className="wordmark text-[clamp(2.75rem,4.4vw,4.25rem)] leading-[0.98]">
-              Words, kept
-              <br />
-              <span className="text-accent">exactly</span> as written.
-            </p>
-            <p className="mt-6 max-w-md text-[16px] leading-relaxed text-muted">
-              Verbatim is a text-first network. No autoplay, no algorithmic
-              shouting — just people saying things worth quoting, and the
-              conversations that follow.
-            </p>
+            <ul className="mt-10 flex flex-col gap-5">
+              {POINTS.map(({ icon: Icon, title, body }) => (
+                <li key={title} className="flex gap-3.5">
+                  <span
+                    aria-hidden
+                    className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-[9px] border border-line bg-canvas text-accent"
+                  >
+                    <Icon size={17} />
+                  </span>
+                  <span>
+                    <span className="block text-ui font-semibold">{title}</span>
+                    <span className="block text-ui text-muted">{body}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <figure className="max-w-md border-l-2 border-accent pl-5">
-            <blockquote className="wordmark text-[22px] leading-snug">
-              “{pull.quote}”
-            </blockquote>
-            <figcaption className="mt-2 text-[13.5px] text-muted">
-              {pull.attribution}
-            </figcaption>
-          </figure>
+          <p className="text-meta text-faint">© {new Date().getFullYear()} Verbatim</p>
         </div>
       </aside>
 
       {/* Form panel */}
       <main id="main" className="flex flex-col">
         <div className="flex items-center justify-between p-5">
-          <Logo size={30} className="lg:hidden" />
+          <Logo size={28} className="lg:hidden" />
           <span className="hidden lg:block" />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link
-              href="/home"
-              className="rounded-full border border-line px-3.5 py-1.5 text-[13.5px] font-medium text-muted transition hover:border-line-strong hover:text-ink"
-            >
+            <Link href="/home" className="btn btn-ghost btn-sm">
               Browse first
             </Link>
           </div>
         </div>
 
         <div className="flex flex-1 items-center justify-center px-5 pb-16">
-          <div className="w-full max-w-[26rem]">{children}</div>
+          <div className="w-full max-w-[25rem]">{children}</div>
         </div>
       </main>
     </div>

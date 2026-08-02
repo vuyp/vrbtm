@@ -30,8 +30,7 @@ export function FollowButton({
 
   const label = active ? (hovered ? "Unfollow" : "Following") : "Follow";
 
-  const dims =
-    size === "sm" ? "px-3.5 py-1.5 text-caption" : "px-5 py-2 text-ui";
+  const dims = size === "sm" ? "btn-sm" : "";
 
   return (
     <button
@@ -58,12 +57,12 @@ export function FollowButton({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-pressed={active}
-      className={`shrink-0 rounded-full font-semibold transition-all active:scale-[.97] ${dims} ${
+      className={`btn ${dims} ${
         active
           ? hovered
             ? "border border-rose/40 bg-rose-soft text-rose"
-            : "border border-line-strong bg-transparent text-ink"
-          : "border border-transparent bg-ink text-canvas hover:opacity-88"
+            : "border border-line-strong text-ink"
+          : "bg-ink text-canvas hover:opacity-85"
       } ${className}`}
     >
       {label}

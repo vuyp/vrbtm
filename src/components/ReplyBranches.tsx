@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { PostCard } from "./PostCard";
 import { EmptyState } from "./EmptyState";
+import { ReplyIcon } from "./Icons";
 import { usePostStream } from "./PostStream";
 import { loadMoreBranchesAction } from "@/lib/feed-actions";
 import type { ReplyBranch } from "@/lib/queries";
@@ -66,9 +67,9 @@ export function ReplyBranches({
   if (branches.length === 0) {
     return (
       <EmptyState
-        glyph="↳"
+        icon={<ReplyIcon size={20} />}
         title="No replies yet"
-        body="Be the first to respond — thoughtfully, ideally."
+        body="Start the conversation under this post."
       />
     );
   }

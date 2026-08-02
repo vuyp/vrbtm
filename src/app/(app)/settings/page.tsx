@@ -5,9 +5,9 @@ import { currentUser } from "@/lib/auth";
 import { logOutAction } from "@/lib/actions";
 import { PageHeader } from "@/components/PageHeader";
 import { ProfileForm } from "@/components/ProfileForm";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { Avatar, bannerStyle } from "@/components/Avatar";
-import { formatJoined } from "@/lib/format";
+import { ThemeChoice } from "@/components/ThemeToggle";
+import { Avatar } from "@/components/Avatar";
+import { formatCount, formatJoined } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
@@ -25,12 +25,30 @@ function Section({
     <section className="border-b border-line px-4 py-6 sm:px-5">
       <h2 className="text-lede font-semibold tracking-[-0.015em]">{title}</h2>
       {description ? (
-        <p className="mt-1 mb-4 text-ui leading-relaxed text-muted">{description}</p>
-      ) : (
-        <div className="mb-4" />
-      )}
-      {children}
+        <p className="mt-1 text-ui text-muted">{description}</p>
+      ) : null}
+      <div className="mt-4">{children}</div>
     </section>
+  );
+}
+
+function Row({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="card flex items-center justify-between gap-4 px-4 py-3.5">
+      <div className="min-w-0">
+        <p className="text-ui font-medium">{title}</p>
+        <p className="text-meta text-muted">{description}</p>
+      </div>
+      {children}
+    </div>
   );
 }
 
@@ -40,69 +58,57 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" subtitle={`@${viewer.handle}`} back />
+      <PageHeader title="Settings" back />
 
-      <Section
-        title="Your portrait"
-        description="Verbatim generates a portrait and banner from your handle — no uploads, no broken images, and every profile stays legible."
-      >
-        <div className="overflow-hidden rounded-[16px] border border-line">
-          <div className="h-24" style={bannerStyle(viewer.handle)} />
-          <div className="flex items-center gap-3 px-4 pt-0 pb-4">
-            <div className="-mt-8 rounded-full ring-4 ring-canvas">
-              <Avatar handle={viewer.handle} name={viewer.name} size={64} link={false} />
-            </div>
-            <div className="min-w-0 pt-2">
-              <p className="truncate text-body font-semibold">{viewer.name}</p>
-              <p className="truncate text-caption text-muted">
-                @{viewer.handle} · joined {formatJoined(viewer.created_at)}
-              </p>
-            </div>
-          </div>
+      <div className="flex items-center gap-3 border-b border-line px-4 py-4 sm:px-5">
+        <Avatar handle={viewer.handle} name={viewer.name} size={48} link={false} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-body font-semibold">{viewer.name}</p>
+          <p className="truncate text-caption text-muted">
+            @{viewer.handle} · {formatCount(viewer.post_count)}{" "}
+            {viewer.post_count === 1 ? "post" : "posts"} · joined{" "}
+            {formatJoined(viewer.created_at)}
+          </p>
         </div>
-      </Section>
+        <Link href={`/${viewer.handle}`} className="btn btn-secondary btn-sm">
+          View profile
+        </Link>
+      </div>
 
       <Section title="Profile" description="How you appear to everyone else.">
         <ProfileForm user={viewer} />
       </Section>
 
-      <Section title="Appearance" description="Ink on black, or ink on paper.">
-        <div className="flex items-center justify-between gap-4 rounded-[14px] border border-line bg-surface px-4 py-3.5">
-          <div>
-            <p className="text-ui font-medium">Theme</p>
-            <p className="text-meta text-muted">
+      <Section title="Appearance">
+        <Row
+          title="Theme"
+          description={
+            <>
               Follows your system by default. Press{" "}
-              <kbd className="rounded border border-line bg-surface-2 px-1 py-0.5 text-micro">
-                T
-              </kbd>{" "}
-              anywhere to flip it.
-            </p>
-          </div>
-          <ThemeToggle />
-        </div>
+              <kbd className="rounded border border-line px-1 py-0.5 text-micro">T</kbd>{" "}
+              anywhere to switch.
+            </>
+          }
+        >
+          <ThemeChoice />
+        </Row>
       </Section>
 
-      <Section title="Account" description="Session and sign-out.">
+      <Section title="Account">
         <div className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-4 rounded-[14px] border border-line bg-surface px-4 py-3.5">
-            <div>
-              <p className="text-ui font-medium">Public profile</p>
-              <p className="text-meta text-muted">
-                Everything you post on Verbatim is public.
-              </p>
-            </div>
-            <Link
-              href={`/${viewer.handle}`}
-              className="shrink-0 rounded-full border border-line-strong px-4 py-2 text-ui font-semibold transition hover:bg-surface-2"
-            >
-              View
-            </Link>
-          </div>
+          <Row
+            title="Visibility"
+            description="Posts, replies, likes and follows are public. Bookmarks are private."
+          >
+            <span className="shrink-0 rounded-full border border-line px-2.5 py-1 text-meta font-medium text-muted">
+              Public
+            </span>
+          </Row>
 
           <form action={logOutAction}>
             <button
               type="submit"
-              className="w-full rounded-[14px] border border-rose/30 bg-rose-soft px-4 py-3 text-ui font-semibold text-rose transition hover:bg-rose/15"
+              className="btn w-full border border-rose/30 bg-rose-soft text-rose hover:bg-rose/15"
             >
               Log out of @{viewer.handle}
             </button>
@@ -110,10 +116,7 @@ export default async function SettingsPage() {
         </div>
       </Section>
 
-      <div className="px-4 py-10 text-center sm:px-5">
-        <p className="wordmark text-[22px] text-faint">Verbatim</p>
-        <p className="mt-1 text-meta text-faint">Say it exactly.</p>
-      </div>
+      <div className="h-16" />
     </>
   );
 }

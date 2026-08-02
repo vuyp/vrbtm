@@ -5,28 +5,45 @@ import { MoonIcon, SunIcon } from "./Icons";
 
 type Theme = "light" | "dark";
 
+const CHANGED = "verbatim:theme";
+
+/**
+ * Theme state lives on `<html data-theme>`, not in React — the bootstrap script
+ * sets it before first paint. Every hook instance subscribes to one event so
+ * the sidebar switch, the settings row and the command palette can't disagree
+ * about which theme is on.
+ */
 export function useTheme(): [Theme, (t: Theme) => void] {
   const [theme, setThemeState] = useState<Theme>("dark");
 
   useEffect(() => {
-    const current = document.documentElement.dataset.theme as Theme | undefined;
-    if (current) setThemeState(current);
+    const read = () => {
+      const current = document.documentElement.dataset.theme as Theme | undefined;
+      if (current) setThemeState(current);
+    };
+    read();
+    window.addEventListener(CHANGED, read);
+    return () => window.removeEventListener(CHANGED, read);
   }, []);
 
   const setTheme = (next: Theme) => {
-    setThemeState(next);
     document.documentElement.dataset.theme = next;
+    setThemeState(next);
     try {
       localStorage.setItem("verbatim-theme", next);
     } catch {
       /* storage may be unavailable — the toggle still works for this session */
     }
+    window.dispatchEvent(new Event(CHANGED));
   };
 
   return [theme, setTheme];
 }
 
-/** A sliding two-state switch — the icons stay put, the pill moves. */
+/**
+ * One icon button showing the theme you would switch to. The two-state sliding
+ * switch it replaces spent 58px explaining a binary that a single glyph states.
+ */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const [theme, setTheme] = useTheme();
   const dark = theme === "dark";
@@ -34,32 +51,47 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   return (
     <button
       type="button"
-      role="switch"
-      aria-checked={dark}
       aria-label={`Switch to ${dark ? "light" : "dark"} mode`}
       title={`Switch to ${dark ? "light" : "dark"} mode`}
       onClick={() => setTheme(dark ? "light" : "dark")}
-      className={`relative grid h-8 w-[58px] shrink-0 grid-cols-2 items-center rounded-full border border-line bg-surface-2 p-0.5 transition-colors hover:border-line-strong ${className}`}
+      className={`grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-ink ${className}`}
     >
-      <span
-        aria-hidden
-        className="absolute top-0.5 bottom-0.5 left-0.5 w-[27px] rounded-full bg-accent shadow-sm transition-transform duration-300 ease-[cubic-bezier(.22,1,.36,1)]"
-        style={{ transform: dark ? "translateX(26px)" : "translateX(0)" }}
-      />
-      <span
-        className={`relative z-10 grid place-items-center transition-colors ${
-          dark ? "text-muted" : "text-on-accent"
-        }`}
-      >
-        <SunIcon size={15} />
-      </span>
-      <span
-        className={`relative z-10 grid place-items-center transition-colors ${
-          dark ? "text-on-accent" : "text-muted"
-        }`}
-      >
-        <MoonIcon size={15} />
-      </span>
+      {dark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
     </button>
+  );
+}
+
+/**
+ * The explicit form, for Settings — a preference page should show which option
+ * is selected rather than making you infer it from an icon.
+ */
+export function ThemeChoice() {
+  const [theme, setTheme] = useTheme();
+
+  return (
+    <div
+      role="radiogroup"
+      aria-label="Theme"
+      className="flex shrink-0 gap-0.5 rounded-full border border-line p-0.5"
+    >
+      {(["light", "dark"] as const).map((option) => {
+        const active = theme === option;
+        return (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => setTheme(option)}
+            className={`flex h-7 items-center gap-1.5 rounded-full px-3 text-caption font-medium transition-colors ${
+              active ? "bg-ink text-canvas" : "text-muted hover:text-ink"
+            }`}
+          >
+            {option === "light" ? <SunIcon size={14} /> : <MoonIcon size={14} />}
+            {option === "light" ? "Light" : "Dark"}
+          </button>
+        );
+      })}
+    </div>
   );
 }

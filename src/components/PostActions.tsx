@@ -18,7 +18,6 @@ import {
   QuoteIcon,
   ReplyIcon,
   RepostIcon,
-  ShareIcon,
 } from "./Icons";
 
 type Tone = "accent" | "mint" | "rose" | "sky";
@@ -169,18 +168,8 @@ export function PostActions({
     });
   }
 
-  async function share() {
-    const url = `${window.location.origin}/${post.author.handle}/status/${post.id}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      toast("Link copied to your clipboard.", { tone: "success" });
-    } catch {
-      toast("Couldn’t copy the link.", { tone: "error" });
-    }
-  }
-
   return (
-    <div className={`flex max-w-[26rem] items-center justify-between ${className}`}>
+    <div className={`flex max-w-[22rem] items-center justify-between ${className}`}>
       <ActionButton
         icon={<ReplyIcon size={18} />}
         count={post.reply_count}
@@ -257,13 +246,6 @@ export function PostActions({
         tone="sky"
         active={saved}
         onClick={bookmark}
-      />
-
-      <ActionButton
-        icon={<ShareIcon size={18} />}
-        label="Copy link"
-        tone="sky"
-        onClick={share}
       />
     </div>
   );

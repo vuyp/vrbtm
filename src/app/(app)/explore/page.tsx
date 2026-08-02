@@ -1,85 +1,65 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/auth";
-import { getFeed, getSuggestions, getTrends } from "@/lib/queries";
+import { getFeed, getTrends } from "@/lib/queries";
 import { PageHeader } from "@/components/PageHeader";
 import { SearchBox } from "@/components/SearchBox";
 import { Feed } from "@/components/Feed";
-import { UserRow } from "@/components/UserRow";
 import { formatCount } from "@/lib/format";
-import { SparkIcon, TrendIcon } from "@/components/Icons";
 
 export const metadata: Metadata = {
   title: "Explore",
-  description: "What Verbatim is talking about right now.",
+  description: "Trending topics and popular posts on Verbatim.",
 };
 export const dynamic = "force-dynamic";
 
 export default async function ExplorePage() {
   const viewer = await currentUser();
   const viewerId = viewer?.id ?? "";
-  const trends = getTrends(9);
-  const people = getSuggestions(viewerId, 5);
+  const trends = getTrends(10);
   const { posts, hasMore } = getFeed({ viewerId, mode: "for-you" });
 
   return (
     <>
-      <PageHeader title="Explore" subtitle="What Verbatim is talking about" />
+      <PageHeader title="Explore" />
 
-      <div className="border-b border-line px-4 py-3.5 sm:px-5 lg:hidden">
+      <div className="border-b border-line px-4 py-3 sm:px-5 lg:hidden">
         <SearchBox />
       </div>
 
       {trends.length > 0 ? (
-        <section className="border-b border-line px-4 py-5 sm:px-5">
-          <h2 className="mb-3 flex items-center gap-2 text-body font-semibold tracking-[-0.012em]">
-            <TrendIcon size={17} className="text-accent" />
+        <section className="border-b border-line">
+          <h2 className="px-4 pt-4 pb-2 text-ui font-semibold tracking-[-0.01em] sm:px-5">
             Trending topics
           </h2>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ol>
             {trends.map((t, i) => (
               <li key={t.tag}>
                 <Link
                   href={`/tag/${encodeURIComponent(t.tag)}`}
-                  className="group flex items-center gap-3 rounded-[14px] border border-line bg-surface/60 px-3.5 py-3 transition-all hover:-translate-y-px hover:border-accent-line hover:bg-surface-2"
+                  className="flex items-baseline gap-3.5 px-4 py-2 transition-colors hover:bg-surface-hover sm:px-5"
                 >
-                  <span className="wordmark tabular w-6 shrink-0 text-title text-faint transition-colors group-hover:text-accent">
-                    {String(i + 1).padStart(2, "0")}
+                  <span className="tabular w-5 shrink-0 text-caption text-faint">
+                    {i + 1}
                   </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-body font-semibold tracking-[-0.01em]">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-ui font-semibold tracking-[-0.008em]">
                       #{t.tag}
                     </span>
                     <span className="text-meta text-muted">
                       {formatCount(t.posts)} {t.posts === 1 ? "post" : "posts"} ·{" "}
-                      {formatCount(t.authors)} {t.authors === 1 ? "voice" : "voices"}
+                      {formatCount(t.authors)} {t.authors === 1 ? "person" : "people"}
                     </span>
                   </span>
                 </Link>
               </li>
             ))}
-          </ul>
+          </ol>
         </section>
       ) : null}
 
-      {people.length > 0 ? (
-        <section className="border-b border-line py-4">
-          <h2 className="mb-1 flex items-center gap-2 px-4 text-body font-semibold tracking-[-0.012em] sm:px-5">
-            <SparkIcon size={17} className="text-accent" />
-            Voices worth following
-          </h2>
-          <ul>
-            {people.map((u) => (
-              <li key={u.id}>
-                <UserRow user={u} signedIn={!!viewer} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <h2 className="px-4 pt-5 pb-3 text-body font-semibold tracking-[-0.012em] sm:px-5">
-        Rising posts
+      <h2 className="px-4 pt-4 pb-1 text-ui font-semibold tracking-[-0.01em] sm:px-5">
+        Popular posts
       </h2>
       <Feed
         initial={posts}
@@ -88,7 +68,7 @@ export default async function ExplorePage() {
         viewerHandle={viewer?.handle ?? null}
         empty={{
           title: "Nothing is trending yet",
-          body: "Once people start posting, the best of it shows up here.",
+          body: "Popular posts and topics will appear here as people start writing.",
         }}
       />
     </>

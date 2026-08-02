@@ -35,22 +35,25 @@ function AuthorLine({
     </UserHoverCard>
   );
   const badge = post.author.verified ? (
-    <VerifiedBadge size={15} className="shrink-0 text-accent" />
+    <VerifiedBadge size={15} className="shrink-0 text-verified" />
   ) : null;
   // The handle shrinks well before the name does, so a narrow column truncates
-  // one thing legibly instead of two things halfway.
+  // one thing legibly instead of two things halfway — and on a phone, where
+  // even that meant two half-words, it steps out of the line entirely.
   const handle = (
-    <span className="shrink-[4] truncate text-muted">@{post.author.handle}</span>
+    <span className="hidden shrink-[4] truncate text-muted sm:inline">
+      @{post.author.handle}
+    </span>
   );
 
   if (stacked) {
     return (
-      <div className="min-w-0">
+      <div className="min-w-0 text-body">
         <div className="flex items-center gap-1">
           {name}
           {badge}
         </div>
-        {handle}
+        <span className="truncate text-muted">@{post.author.handle}</span>
       </div>
     );
   }
@@ -84,12 +87,12 @@ function QuotedCard({ post }: { post: FeedPost }) {
     <Link
       href={`/${q.author.handle}/status/${q.id}`}
       onClick={(e) => e.stopPropagation()}
-      className="mt-2.5 block rounded-[15px] border border-line bg-surface/60 p-3 transition-colors hover:border-line-strong hover:bg-surface-2"
+      className="mt-2.5 block rounded-[14px] border border-line p-3 transition-colors hover:border-line-strong hover:bg-surface-2"
     >
       <div className="flex items-center gap-1.5 text-caption">
-        <Avatar handle={q.author.handle} name={q.author.name} size={19} link={false} />
+        <Avatar handle={q.author.handle} name={q.author.name} size={18} link={false} />
         <span className="truncate font-semibold">{q.author.name}</span>
-        {q.author.verified ? <VerifiedBadge size={13} className="text-accent" /> : null}
+        {q.author.verified ? <VerifiedBadge size={13} className="text-verified" /> : null}
         <span className="truncate text-muted">@{q.author.handle}</span>
         <span className="text-faint">·</span>
         <RelativeTime ts={q.created_at} className="text-muted" />
@@ -98,7 +101,7 @@ function QuotedCard({ post }: { post: FeedPost }) {
         Deliberately plain text, not RichText: this card is itself a link, and
         an anchor inside an anchor is invalid HTML. The quote stays one target.
       */}
-      <p className="prose-post mt-1 line-clamp-6 text-ui text-ink/85">{q.body}</p>
+      <p className="prose-post mt-1 line-clamp-5 text-ui text-muted">{q.body}</p>
     </Link>
   );
 }
@@ -202,7 +205,7 @@ export function PostCard({
     return (
       <article data-post-id={post.id} className={`px-4 pt-3 pb-2 sm:px-5 ${className}`}>
         <div className="flex items-start gap-3">
-          <Avatar handle={post.author.handle} name={post.author.name} size={46} />
+          <Avatar handle={post.author.handle} name={post.author.name} size={44} />
           <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
             <AuthorLine post={post} stacked signedIn={!!viewerHandle} />
             {overflow}
@@ -227,7 +230,7 @@ export function PostCard({
         />
         <QuotedCard post={post} />
 
-        <p className="mt-3.5 text-caption text-muted">{formatExact(post.created_at)}</p>
+        <p className="mt-3.5 text-caption text-faint">{formatExact(post.created_at)}</p>
 
         {post.like_count + post.repost_count + post.quote_count > 0 ? (
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-y border-line py-3 text-caption text-muted">
@@ -286,8 +289,8 @@ export function PostCard({
       className={`group/post relative cursor-pointer px-4 pt-3 pb-2 transition-colors hover:bg-surface-hover sm:px-5 ${className}`}
     >
       {post.reposted_by ? (
-        <div className="mb-1.5 flex items-center gap-1.5 pl-[3.4rem] text-caption font-medium text-muted">
-          <RepostIcon size={15} className="text-mint" />
+        <div className="mb-1.5 flex items-center gap-1.5 pl-[3.25rem] text-meta font-medium text-muted">
+          <RepostIcon size={14} className="text-faint" />
           <Link
             href={`/${post.reposted_by.handle}`}
             onClick={(e) => e.stopPropagation()}
@@ -303,7 +306,7 @@ export function PostCard({
       <div className="flex gap-3">
         <div className="flex shrink-0 flex-col items-center">
           <UserHoverCard handle={post.author.handle} signedIn={!!viewerHandle}>
-            <Avatar handle={post.author.handle} name={post.author.name} size={44} />
+            <Avatar handle={post.author.handle} name={post.author.name} size={40} />
           </UserHoverCard>
           {connector ? (
             <span className="mt-1.5 w-px flex-1 bg-line" aria-hidden />
@@ -317,7 +320,7 @@ export function PostCard({
           </div>
 
           {post.reply_to_handle && !hideReplyContext ? (
-            <p className="mt-0.5 text-caption text-muted">
+            <p className="mt-0.5 text-meta text-muted">
               Replying to{" "}
               <Link
                 href={`/${post.reply_to_handle}`}

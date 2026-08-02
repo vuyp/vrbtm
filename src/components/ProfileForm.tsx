@@ -35,9 +35,6 @@ function Field({
   );
 }
 
-const inputClass =
-  "w-full rounded-[12px] border border-line bg-surface px-3.5 py-2.5 text-body outline-none transition-colors placeholder:text-faint focus:border-accent-line focus:bg-canvas";
-
 export function ProfileForm({ user }: { user: User }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(
     updateProfileAction,
@@ -64,7 +61,7 @@ export function ProfileForm({ user }: { user: User }) {
           onChange={(e) => setName(e.target.value)}
           maxLength={50}
           required
-          className={inputClass}
+          className="field"
         />
       </Field>
 
@@ -75,8 +72,8 @@ export function ProfileForm({ user }: { user: User }) {
           onChange={(e) => setBio(e.target.value)}
           maxLength={200}
           rows={3}
-          placeholder="A sentence that tells people why to follow you."
-          className={`${inputClass} resize-none leading-relaxed`}
+          placeholder="Tell people who you are."
+          className="field resize-none leading-relaxed"
         />
       </Field>
 
@@ -87,7 +84,7 @@ export function ProfileForm({ user }: { user: User }) {
             defaultValue={user.location}
             maxLength={40}
             placeholder="Lisbon"
-            className={inputClass}
+            className="field"
           />
         </Field>
         <Field label="Pronouns" error={state.errors?.pronouns}>
@@ -96,7 +93,7 @@ export function ProfileForm({ user }: { user: User }) {
             defaultValue={user.pronouns}
             maxLength={24}
             placeholder="they/them"
-            className={inputClass}
+            className="field"
           />
         </Field>
       </div>
@@ -110,7 +107,7 @@ export function ProfileForm({ user }: { user: User }) {
           name="website"
           defaultValue={user.website}
           placeholder="yoursite.com"
-          className={inputClass}
+          className="field"
         />
       </Field>
 
@@ -121,7 +118,7 @@ export function ProfileForm({ user }: { user: User }) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-full bg-accent px-5 py-2.5 text-ui font-semibold text-on-accent transition enabled:hover:brightness-110 disabled:opacity-50"
+          className="btn btn-primary"
         >
           {pending ? "Saving…" : "Save changes"}
         </button>

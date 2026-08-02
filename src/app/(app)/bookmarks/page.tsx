@@ -17,7 +17,7 @@ export default async function BookmarksPage() {
 
   return (
     <>
-      <PageHeader title="Bookmarks" subtitle={`@${viewer.handle}`} />
+      <PageHeader title="Bookmarks" subtitle="Only you can see these" />
       <Feed
         initial={posts}
         hasMore={hasMore}
@@ -25,13 +25,13 @@ export default async function BookmarksPage() {
         viewerHandle={viewer.handle}
         empty={{
           title: "Nothing saved yet",
-          body: "Bookmark a post and it will wait for you here — private, and only yours.",
+          body: "Bookmarks are private. Save a post and it waits for you here.",
           action: (
             <Link
               href="/explore"
-              className="rounded-full bg-accent px-5 py-2.5 text-ui font-semibold text-on-accent transition hover:brightness-110"
+              className="btn btn-primary"
             >
-              Find something to save
+              Explore posts
             </Link>
           ),
         }}

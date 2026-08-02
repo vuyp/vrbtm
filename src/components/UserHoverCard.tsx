@@ -101,21 +101,21 @@ export function UserHoverCard({
           >
             <span className="truncate">{user.name}</span>
             {user.verified ? (
-              <VerifiedBadge size={14} className="shrink-0 text-accent" />
+              <VerifiedBadge size={14} className="shrink-0 text-verified" />
             ) : null}
           </Link>
 
           <span className="flex items-center gap-1.5">
             <span className="text-caption text-muted">@{user.handle}</span>
             {user.follows_you ? (
-              <span className="rounded-[5px] bg-surface-3 px-1.5 py-0.5 text-micro font-medium text-muted">
+              <span className="rounded-[5px] border border-line px-1.5 py-0.5 text-micro font-medium text-muted">
                 Follows you
               </span>
             ) : null}
           </span>
 
           {user.bio ? (
-            <span className="mt-2 block line-clamp-3 text-caption leading-snug text-ink/85">
+            <span className="mt-2 block line-clamp-3 text-caption leading-snug text-muted">
               {user.bio}
             </span>
           ) : null}

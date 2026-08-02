@@ -108,14 +108,6 @@ export const HeartIcon = ({ filled, ...p }: IconProps & { filled?: boolean }) =>
   </Icon>
 );
 
-export const ShareIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M12 3.8v11.4" />
-    <path d="m8 7.6 4-3.8 4 3.8" />
-    <path d="M5.4 13.4V18a2 2 0 0 0 2 2h9.2a2 2 0 0 0 2-2v-4.6" />
-  </Icon>
-);
-
 export const MoreIcon = (p: IconProps) => (
   <Icon {...p}>
     <circle cx="5.6" cy="12" r="1.1" fill="currentColor" />
@@ -147,13 +139,6 @@ export const SunIcon = (p: IconProps) => (
 export const MoonIcon = (p: IconProps) => (
   <Icon {...p}>
     <path d="M20 14.4A8.4 8.4 0 0 1 9.6 4a8.4 8.4 0 1 0 10.4 10.4Z" />
-  </Icon>
-);
-
-export const SparkIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="M12 3.4c.7 3.9 1.9 5.1 5.8 5.8-3.9.7-5.1 1.9-5.8 5.8-.7-3.9-1.9-5.1-5.8-5.8 3.9-.7 5.1-1.9 5.8-5.8Z" />
-    <path d="M18.4 15.2c.4 1.9.9 2.4 2.8 2.8-1.9.4-2.4.9-2.8 2.8-.4-1.9-.9-2.4-2.8-2.8 1.9-.4 2.4-.9 2.8-2.8Z" />
   </Icon>
 );
 
@@ -198,12 +183,6 @@ export const LogoutIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const CheckIcon = (p: IconProps) => (
-  <Icon {...p}>
-    <path d="m5 12.8 4.4 4.2L19 6.8" />
-  </Icon>
-);
-
 export const KeyboardIcon = (p: IconProps) => (
   <Icon {...p}>
     <rect x="2.8" y="6.4" width="18.4" height="11.2" rx="2.2" />
@@ -218,7 +197,7 @@ export const TrendIcon = (p: IconProps) => (
   </Icon>
 );
 
-/** The verification mark — a serif-flavoured seal rather than a plain tick. */
+/** The verification mark: a scalloped seal with a knocked-out tick. */
 export function VerifiedBadge({ size = 15, className = "" }: { size?: number; className?: string }) {
   return (
     <svg

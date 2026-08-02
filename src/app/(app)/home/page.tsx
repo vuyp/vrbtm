@@ -50,7 +50,7 @@ export default async function HomePage({
           <Composer
             viewer={viewer}
             compact
-            placeholder="What deserves saying?"
+            placeholder="What’s happening?"
           />
         </div>
       ) : (
@@ -66,13 +66,13 @@ export default async function HomePage({
           <div className="flex shrink-0 gap-2">
             <Link
               href="/login"
-              className="rounded-full border border-line-strong px-4 py-2 text-ui font-semibold transition hover:bg-surface-2"
+              className="btn btn-secondary btn-sm"
             >
               Sign in
             </Link>
             <Link
               href="/signup"
-              className="rounded-full bg-accent px-4 py-2 text-ui font-semibold text-on-accent transition hover:brightness-110"
+              className="btn btn-primary btn-sm"
             >
               Create account
             </Link>
@@ -90,20 +90,20 @@ export default async function HomePage({
         empty={
           mode === "following"
             ? {
-                title: "Your following feed is quiet",
-                body: "Follow a few more people and their posts will land here the moment they publish.",
+                title: "Nothing from the people you follow",
+                body: "Follow a few more accounts and their posts will land here as they publish.",
                 action: (
                   <Link
                     href="/explore"
-                    className="rounded-full bg-accent px-5 py-2.5 text-ui font-semibold text-on-accent transition hover:brightness-110"
+                    className="btn btn-primary"
                   >
                     Find people to follow
                   </Link>
                 ),
               }
             : {
-                title: "Nothing here yet",
-                body: "Be the first to say something worth quoting.",
+                title: "No posts yet",
+                body: "Once people start posting, their words show up here.",
               }
         }
       />

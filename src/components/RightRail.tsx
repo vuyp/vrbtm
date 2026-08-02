@@ -1,32 +1,32 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { SearchBox } from "./SearchBox";
 import { UserRow } from "./UserRow";
+import { useShortcutsHelp } from "./Shortcuts";
 import { formatCount } from "@/lib/format";
 import type { Trend, UserCard } from "@/lib/types";
-import { SparkIcon, TrendIcon } from "./Icons";
 
 function Panel({
   title,
   action,
   children,
-  icon,
 }: {
   title: string;
   action?: { href: string; label: string };
   children: React.ReactNode;
-  icon?: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-[18px] border border-line bg-surface/70">
-      <header className="flex items-center gap-2 px-4 pt-3.5 pb-2.5">
-        {icon ? <span className="text-accent">{icon}</span> : null}
-        <h2 className="text-body font-semibold tracking-[-0.012em]">{title}</h2>
-      </header>
+    <section className="card overflow-hidden">
+      <h2 className="px-4 pt-3.5 pb-2 text-ui font-semibold tracking-[-0.01em]">
+        {title}
+      </h2>
       {children}
       {action ? (
         <Link
           href={action.href}
-          className="block border-t border-line px-4 py-2.5 text-ui text-accent transition-colors hover:bg-surface-2"
+          className="block border-t border-line px-4 py-2.5 text-ui font-medium text-accent transition-colors hover:bg-surface-2"
         >
           {action.label}
         </Link>
@@ -46,36 +46,37 @@ export function RightRail({
   signedIn: boolean;
   query?: string;
 }) {
-  return (
-    <div className="flex flex-col gap-4 py-3">
-      <div className="sticky top-0 z-20 -mt-3 bg-canvas pt-3 pb-1">
-        <SearchBox initial={query} />
-      </div>
+  const pathname = usePathname();
+  const help = useShortcutsHelp();
 
-      {trends.length > 0 ? (
-        <Panel
-          title="Trending topics"
-          icon={<TrendIcon size={17} />}
-          action={{ href: "/explore", label: "Explore more" }}
-        >
+  // Explore *is* the trends surface and Search *is* the search field. Repeating
+  // either one beside itself is noise; the rest of the rail still earns its
+  // column, so the layout never collapses into dead space.
+  const onExplore = pathname === "/explore" || pathname.startsWith("/explore/");
+  const onSearch = pathname === "/search" || pathname.startsWith("/search/");
+
+  return (
+    <div className="flex flex-col gap-3 py-3">
+      {onSearch ? null : (
+        <div className="sticky top-0 z-20 -mt-3 bg-canvas pt-3 pb-1">
+          <SearchBox initial={query} />
+        </div>
+      )}
+
+      {trends.length > 0 && !onExplore ? (
+        <Panel title="Trending" action={{ href: "/explore", label: "See all topics" }}>
           <ol>
-            {trends.map((t, i) => (
+            {trends.map((t) => (
               <li key={t.tag}>
                 <Link
                   href={`/tag/${encodeURIComponent(t.tag)}`}
-                  className="flex items-baseline gap-3 px-4 py-2 transition-colors hover:bg-surface-2"
+                  className="block px-4 py-2 transition-colors hover:bg-surface-2"
                 >
-                  <span className="tabular w-4 shrink-0 text-meta text-faint">
-                    {i + 1}
+                  <span className="block truncate text-ui font-semibold tracking-[-0.008em]">
+                    #{t.tag}
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-ui font-semibold">
-                      #{t.tag}
-                    </span>
-                    <span className="text-meta text-muted">
-                      {formatCount(t.posts)} {t.posts === 1 ? "post" : "posts"} ·{" "}
-                      {formatCount(t.authors)} {t.authors === 1 ? "voice" : "voices"}
-                    </span>
+                  <span className="text-meta text-muted">
+                    {formatCount(t.posts)} {t.posts === 1 ? "post" : "posts"}
                   </span>
                 </Link>
               </li>
@@ -85,7 +86,7 @@ export function RightRail({
       ) : null}
 
       {suggestions.length > 0 ? (
-        <Panel title="Worth following" icon={<SparkIcon size={17} />}>
+        <Panel title="Who to follow">
           <ul>
             {suggestions.map((u) => (
               <li key={u.id}>
@@ -96,21 +97,23 @@ export function RightRail({
         </Panel>
       ) : null}
 
-      <footer className="px-2 pb-8 text-meta leading-relaxed text-faint">
-        <nav className="flex flex-wrap gap-x-3 gap-y-1">
-          <Link href="/explore" className="hover:text-muted hover:underline">
-            Explore
-          </Link>
+      <footer className="px-2 pb-8 text-meta text-faint">
+        <nav className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <Link href="/about" className="hover:text-muted hover:underline">
             About
           </Link>
-          <Link href="/about#principles" className="hover:text-muted hover:underline">
-            Principles
+          <Link href="/explore" className="hover:text-muted hover:underline">
+            Explore
           </Link>
+          <button
+            type="button"
+            onClick={() => help.open()}
+            className="hover:text-muted hover:underline"
+          >
+            Shortcuts
+          </button>
         </nav>
-        <p className="mt-2">
-          <span className="wordmark text-ui">Verbatim</span> — say it exactly.
-        </p>
+        <p className="mt-2.5">© {new Date().getFullYear()} Verbatim</p>
       </footer>
     </div>
   );

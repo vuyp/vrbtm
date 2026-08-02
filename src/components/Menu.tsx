@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -32,7 +33,18 @@ export function Menu({ trigger, children, align = "end", className = "", label }
       if (e.key === "Escape") {
         e.stopPropagation();
         setOpen(false);
+        return;
       }
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+      const items = [
+        ...(root.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []),
+      ];
+      if (items.length === 0) return;
+      e.preventDefault();
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      const next = at < 0 ? (step > 0 ? 0 : items.length - 1) : at + step;
+      items[(next + items.length) % items.length]?.focus();
     };
     document.addEventListener("mousedown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -67,27 +79,39 @@ export function Menu({ trigger, children, align = "end", className = "", label }
 export function MenuItem({
   children,
   onClick,
+  href,
   tone = "default",
   icon,
 }: {
   children: ReactNode;
   onClick?: () => void;
+  /** Renders a real link, so the item can be middle-clicked or copied. */
+  href?: string;
   tone?: "default" | "danger";
   icon?: ReactNode;
 }) {
-  return (
-    <button
-      type="button"
-      role="menuitem"
-      onClick={onClick}
-      className={`flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left text-ui font-medium transition-colors ${
-        tone === "danger"
-          ? "text-rose hover:bg-rose-soft"
-          : "text-ink hover:bg-surface-3"
-      }`}
-    >
+  const className = `flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left text-ui font-medium transition-colors ${
+    tone === "danger" ? "text-rose hover:bg-rose-soft" : "text-ink hover:bg-surface-3"
+  }`;
+
+  const inner = (
+    <>
       {icon ? <span className="text-muted [&_svg]:size-[18px]">{icon}</span> : null}
       <span className="min-w-0 flex-1 truncate">{children}</span>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} role="menuitem" onClick={onClick} className={className}>
+        {inner}
+      </Link>
+    );
+  }
+
+  return (
+    <button type="button" role="menuitem" onClick={onClick} className={className}>
+      {inner}
     </button>
   );
 }

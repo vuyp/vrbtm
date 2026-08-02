@@ -15,33 +15,26 @@ export default function GlobalError({
   }, [error]);
 
   return (
-    <div className="relative z-1 flex min-h-dvh flex-col items-center justify-center px-6 text-center">
-      <p className="wordmark text-[clamp(3rem,10vw,6rem)] leading-none text-accent">
-        Hm.
+    <div className="flex min-h-dvh flex-col items-center justify-center px-6 text-center">
+      <p className="text-meta font-semibold tracking-[0.1em] text-faint uppercase">
+        Something broke
       </p>
-      <h1 className="mt-3 text-[21px] font-semibold tracking-[-0.02em]">
-        Something went wrong on our side.
+      <h1 className="mt-2 text-display font-semibold tracking-[-0.028em]">
+        This page didn’t load
       </h1>
-      <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
-        The page couldn’t be rendered. Trying again usually sorts it.
+      <p className="mt-2.5 max-w-sm text-body leading-relaxed text-muted">
+        The error is on our side, not yours. Trying again usually sorts it.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <button
-          type="button"
-          onClick={reset}
-          className="rounded-full bg-accent px-5 py-2.5 text-[14.5px] font-semibold text-on-accent transition hover:brightness-110"
-        >
+        <button type="button" onClick={reset} className="btn btn-primary">
           Try again
         </button>
-        <Link
-          href="/home"
-          className="rounded-full border border-line-strong px-5 py-2.5 text-[14.5px] font-semibold transition hover:bg-surface-2"
-        >
+        <Link href="/home" className="btn btn-secondary">
           Back to the feed
         </Link>
       </div>
       {error.digest ? (
-        <p className="mt-6 text-[12px] text-faint">Reference: {error.digest}</p>
+        <p className="mt-6 text-meta text-faint">Reference: {error.digest}</p>
       ) : null}
     </div>
   );

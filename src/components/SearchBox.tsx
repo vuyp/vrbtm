@@ -6,7 +6,7 @@ import { SearchIcon } from "./Icons";
 
 export function SearchBox({
   initial = "",
-  placeholder = "Search Verbatim",
+  placeholder = "Search",
   className = "",
 }: {
   initial?: string;
@@ -31,7 +31,7 @@ export function SearchBox({
     >
       <SearchIcon
         size={18}
-        className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted transition-colors group-focus-within:text-accent"
+        className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-faint transition-colors group-focus-within:text-accent"
       />
       <input
         ref={input}
@@ -39,7 +39,7 @@ export function SearchBox({
         onChange={(e) => setValue(e.target.value)}
         placeholder={placeholder}
         aria-label="Search Verbatim"
-        className="w-full rounded-full border border-line bg-surface py-2.5 pr-4 pl-10.5 text-ui outline-none transition-colors placeholder:text-faint focus:border-accent-line focus:bg-canvas"
+        className="field rounded-full py-2.5 pr-4 pl-10.5 text-ui"
       />
     </form>
   );
