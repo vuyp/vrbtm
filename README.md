@@ -13,7 +13,7 @@ on Next.js with SQLite underneath.
 
 **In the browser (no setup):**
 
-[**▶ Open in GitHub Codespaces**](https://codespaces.new/vuyp/vrbtm?ref=claude/ui-ux-overhaul-features-jtdgbb)
+[**▶ Open in GitHub Codespaces**](https://codespaces.new/vuyp/vrbtm)
 
 The devcontainer installs dependencies and starts the dev server
 automatically; the database seeds itself on the first request. When the
