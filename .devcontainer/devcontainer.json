@@ -1,0 +1,40 @@
+{
+  "name": "Verbatim",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+
+  // Only dependencies are needed up front — the app seeds its own database on
+  // the first request (~250ms), so container creation has one less way to fail.
+  "postCreateCommand": "npm install",
+
+  // Start the dev server automatically so the forwarded port is live on attach.
+  "postAttachCommand": {
+    "server": "npm run dev"
+  },
+
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Verbatim",
+      "onAutoForward": "openPreview"
+    }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "bradlc.vscode-tailwindcss",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ],
+      "settings": {
+        "editor.formatOnSave": false,
+        "typescript.tsdk": "node_modules/typescript/lib"
+      }
+    }
+  },
+
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "4gb"
+  }
+}
